@@ -419,7 +419,7 @@ export default function HomePage() {
           </div>
 
           {/* Task 4: Social Icons stacked vertically on absolute LEFT side of hero section */}
-          <div className="hidden md:flex absolute left-8 top-1/2 -translate-y-1/2 flex-col gap-6 z-30">
+          <div className="hidden lg:flex absolute left-5 top-1/2 -translate-y-1/2 flex-col gap-3 z-30">
             {[
               { name: 'Instagram', icon: InstagramIcon, href: 'https://www.instagram.com/kadamproduction?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==' },
               { name: 'WhatsApp', icon: WhatsAppIcon, href: whatsappUrl },
@@ -432,7 +432,8 @@ export default function HomePage() {
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                  aria-label={social.name}
+                  className="flex h-11 w-11 items-center justify-center rounded-full text-zinc-400 hover:text-white transition-colors cursor-pointer"
                 >
                   <Icon className="w-5 h-5" />
                 </a>
@@ -444,7 +445,7 @@ export default function HomePage() {
           <div className="relative z-10 max-w-7xl mx-auto w-full px-6 md:px-12 grid grid-cols-1 md:grid-cols-12 gap-1 md:gap-12 items-center pt-2 md:pt-0">
             
             {/* Right Side: Circular metallic logo Lottie player (First on mobile via order class) */}
-            <div className="md:col-span-5 order-first md:order-last flex items-center justify-center relative w-full aspect-square max-w-[360px] xs:max-w-[400px] sm:max-w-[440px] lg:max-w-[560px] mx-auto">
+            <div className="md:col-span-5 order-first md:order-last flex items-center justify-center relative w-full aspect-square max-w-[220px] xs:max-w-[260px] sm:max-w-[320px] md:max-w-[300px] lg:max-w-[520px] mx-auto">
               <LottiePlayer src="/Logo.json" className="w-full h-full flex items-center justify-center" />
             </div>
 
@@ -452,13 +453,13 @@ export default function HomePage() {
             <div className="md:col-span-7 order-last md:order-first flex flex-col justify-center items-center md:items-start text-center md:text-left space-y-6 pt-0 -mt-3 md:pt-0 md:mt-0">
               {/* Extra spacing in between Gloock font headings */}
               <div className="space-y-4">
-                <h2 className="text-4xl sm:text-6xl md:text-7xl font-normal tracking-wider text-white uppercase leading-none" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+                <h2 className="text-3xl xs:text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-normal tracking-wider text-white uppercase leading-none" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
                   CREATING
                 </h2>
-                <h2 className="text-4xl sm:text-6xl md:text-7xl font-normal tracking-wider text-white uppercase leading-none" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+                <h2 className="text-3xl xs:text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-normal tracking-wider text-white uppercase leading-none" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
                   ATMOSPHERE
                 </h2>
-                <h2 className="text-3xl xs:text-4xl sm:text-6xl md:text-7xl font-normal tracking-wider text-white uppercase leading-none" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+                <h2 className="text-2xl xs:text-3xl sm:text-4xl lg:text-6xl xl:text-7xl font-normal tracking-wider text-white uppercase leading-none" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
                   NOT JUST EVENT
                 </h2>
               </div>
