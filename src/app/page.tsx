@@ -159,7 +159,7 @@ function StageVideo({ src, isActive, id, className }: StageVideoProps) {
       muted
       playsInline
       loop
-      preload="auto"
+      preload="metadata"
       className={className}
     />
   );
@@ -370,9 +370,11 @@ export default function HomePage() {
     }, 2000);
 
     // Fallback maximum timeout (10 seconds) to prevent infinite loaders
+    // Never hold the curtain longer than this: on a slow mobile connection the
+    // hero clip can take many seconds, and a stuck loader reads as a dead site.
     const fallbackTimer = setTimeout(() => {
       setVideoLoaded(true);
-    }, 10000);
+    }, 4000);
 
     return () => {
       window.removeEventListener('resize', handleResize);

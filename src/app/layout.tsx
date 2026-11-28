@@ -38,8 +38,7 @@ const gloock = Gloock({
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  viewportFit: 'cover',
 };
 
 export const metadata: Metadata = {
@@ -100,27 +99,6 @@ export default function RootLayout({
           src="https://unpkg.com/@lottiefiles/lottie-player@2.0.4/dist/lottie-player.js" 
           strategy="beforeInteractive" 
         />
-        {/* Prevent mobile pinch zoom and double-tap zoom */}
-        <Script id="disable-zoom" strategy="afterInteractive">
-          {`
-            document.addEventListener('gesturestart', function (e) {
-              e.preventDefault();
-            });
-            document.addEventListener('touchstart', function (e) {
-              if (e.touches.length > 1) {
-                e.preventDefault();
-              }
-            }, { passive: false });
-            let lastTouchEnd = 0;
-            document.addEventListener('touchend', function (e) {
-              const now = (new Date()).getTime();
-              if (now - lastTouchEnd <= 300) {
-                e.preventDefault();
-              }
-              lastTouchEnd = now;
-            }, false);
-          `}
-        </Script>
       </body>
     </html>
   );

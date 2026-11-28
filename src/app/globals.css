@@ -17,7 +17,15 @@ body {
   background-color: #000000;
   color: #ffffff;
   overflow-x: hidden;
-  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Smooth scrolling only where it helps: desktop, and never when the visitor
+   asked for reduced motion. On touch screens it made the page feel laggy. */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 /* Universal Heading Font weight override to enforce semibold styling */
