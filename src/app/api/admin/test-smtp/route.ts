@@ -1,9 +1,15 @@
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 import { vercelDb } from '@/utils/vercelDb';
+import { adminTokenFrom } from '@/lib/adminToken';
 
 export async function POST(req: Request) {
   try {
+    const session = await adminTokenFrom(req);
+    if (!session) {
+      return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
+    }
+
     const { testEmail, smtp_host, smtp_port, smtp_user, smtp_pass, from_email } = await req.json();
 
     if (!testEmail) {

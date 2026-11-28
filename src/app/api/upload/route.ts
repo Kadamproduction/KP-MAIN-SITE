@@ -1,6 +1,7 @@
 import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { s3 } from '@/utils/s3';
 import { NextResponse } from 'next/server';
+import { adminTokenFrom } from '@/lib/adminToken';
 import sharp from 'sharp';
 import path from 'path';
 import { execFileSync } from 'child_process';
@@ -19,6 +20,12 @@ function getFFmpegPath() {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
+  // Uploads write to R2 — only an authenticated admin session may do that.
+  const session = await adminTokenFrom(request);
+  if (!session) {
+    return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
+  }
+
   const { searchParams } = new URL(request.url);
   const filename = searchParams.get('filename') || 'upload.bin';
 

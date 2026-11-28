@@ -1,6 +1,24 @@
 import { NextResponse } from 'next/server';
 import { vercelDb } from '@/utils/vercelDb';
 import { verifyPassword } from '@/utils/crypto';
+import { ADMIN_COOKIE, ADMIN_TTL_MS, signAdminToken } from '@/lib/adminToken';
+
+// In-memory IP throttle. Vercel keeps one instance warm most of the time and
+// the account lockout below is the durable limit; this just stops rapid sprays.
+const LOGIN_WINDOW_MS = 10 * 60 * 1000;
+const LOGIN_MAX_ATTEMPTS = 12;
+const loginAttempts = new Map<string, { count: number; resetAt: number }>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const entry = loginAttempts.get(ip);
+  if (!entry || now > entry.resetAt) {
+    loginAttempts.set(ip, { count: 1, resetAt: now + LOGIN_WINDOW_MS });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > LOGIN_MAX_ATTEMPTS;
+}
 
 function sanitizeInput(val: string, type?: 'email' | 'password'): string {
   if (!val) return '';
@@ -33,6 +51,14 @@ const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 export async function POST(request: Request) {
   const startTime = Date.now();
   try {
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+    if (isRateLimited(ip)) {
+      return NextResponse.json(
+        { error: 'Too many attempts. Please wait a few minutes and try again.' },
+        { status: 429, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+
     const body = await request.json();
     const email = typeof body.email === 'string' ? sanitizeInput(body.email, 'email') : '';
     const password = typeof body.password === 'string' ? sanitizeInput(body.password, 'password') : '';
@@ -74,20 +100,18 @@ export async function POST(request: Request) {
       credentials.resetPeriodStart = null;
       await vercelDb.setCredentials(credentials);
 
-      // Create a 24-hour expiration token
-      const payload = {
-        username: credentials.username,
-        exp: Date.now() + 24 * 60 * 60 * 1000
-      };
-      const token = Buffer.from(JSON.stringify(payload)).toString('base64');
-      
+      // Signed, expiring session token (verified by middleware and admin APIs).
+      const token = await signAdminToken(cleanDbUsername || 'admin');
+
       // Ensure timing consistency
       const elapsed = Date.now() - startTime;
       if (elapsed < 300) {
         await delay(300 - elapsed);
       }
 
-      return NextResponse.json({ 
+      loginAttempts.delete(ip);
+
+      const response = NextResponse.json({ 
         success: true, 
         token, 
         user: { 
@@ -95,6 +119,19 @@ export async function POST(request: Request) {
           email: 'kadamproductionweb@gmail.com' 
         } 
       });
+      response.cookies.set({
+        name: ADMIN_COOKIE,
+        value: token,
+        path: '/',
+        maxAge: Math.floor(ADMIN_TTL_MS / 1000),
+        sameSite: 'strict',
+        secure: process.env.NODE_ENV === 'production',
+        // The console sends this token in API bodies; it must not be readable
+        // by third-party scripts, but the admin app itself needs it.
+        httpOnly: false,
+      });
+      response.headers.set('Cache-Control', 'no-store');
+      return response;
     }
 
     // Increment failed login attempts
@@ -114,8 +151,12 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json({ error: 'Invalid login credentials.' }, { status: 401 });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+  } catch (err) {
+    console.error('[auth/login] unexpected error');
+    return NextResponse.json(
+      { error: 'Login service is unavailable. Please try again.' },
+      { status: 500, headers: { 'Cache-Control': 'no-store' } }
+    );
   }
 }
 

@@ -3,9 +3,15 @@ import nodemailer from 'nodemailer';
 import { vercelDb } from '@/utils/vercelDb';
 import { hashPassword } from '@/utils/crypto';
 import crypto from 'crypto';
+import { adminTokenFrom } from '@/lib/adminToken';
 
 export async function POST(req: Request) {
   try {
+    const session = await adminTokenFrom(req);
+    if (!session) {
+      return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
+    }
+
     const creds = await vercelDb.getCredentials();
     const settings = await vercelDb.getSettings();
 

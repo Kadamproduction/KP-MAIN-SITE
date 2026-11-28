@@ -60,10 +60,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const cookies = document.cookie.split(';');
         const tokenCookie = cookies.find(c => c.trim().startsWith('admin_token='));
         if (tokenCookie) {
-          const val = tokenCookie.split('=')[1];
+          const val = decodeURIComponent(tokenCookie.slice(tokenCookie.indexOf('=') + 1));
           if (val) {
-            // Client-side decode of custom Base64 token payload
-            const payload = JSON.parse(atob(val));
+            // Signed token: base64url(payload) + "." + signature
+            const body = val.split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
+            const padded = body + '='.repeat((4 - (body.length % 4)) % 4);
+            const payload = JSON.parse(atob(padded));
             if (Date.now() < payload.exp) {
               setToken(val);
               setUser({ id: 'admin-id-1', email: 'kadamproductionweb@gmail.com' });
@@ -83,9 +85,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const login = (newToken: string, newUser: CustomUser) => {
+    // The login route sets the signed, expiring cookie itself.
     setToken(newToken);
     setUser(newUser);
-    document.cookie = `admin_token=${newToken}; path=/; SameSite=Strict; Secure`;
   };
 
   const logout = () => {

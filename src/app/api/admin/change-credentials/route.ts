@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { adminTokenFrom } from '@/lib/adminToken';
 import { vercelDb } from '@/utils/vercelDb';
 import { verifyPassword, hashPassword } from '@/utils/crypto';
 
@@ -35,18 +36,10 @@ export async function POST(request: Request) {
     const newUsername = typeof body.newUsername === 'string' ? sanitizeInput(body.newUsername, 'email') : '';
     const newPassword = typeof body.newPassword === 'string' ? sanitizeInput(body.newPassword, 'password') : '';
 
-    if (!token) {
-      return NextResponse.json({ error: 'Token missing.' }, { status: 401 });
-    }
-
-    // 1. Verify token
-    try {
-      const payload = JSON.parse(Buffer.from(token, 'base64').toString('utf-8'));
-      if (Date.now() > payload.exp) {
-        return NextResponse.json({ error: 'Session expired. Please log in again.' }, { status: 401 });
-      }
-    } catch {
-      return NextResponse.json({ error: 'Invalid session token.' }, { status: 401 });
+    // 1. Verify the signed session (body token, Bearer header or cookie).
+    const session = await adminTokenFrom(request, token);
+    if (!session) {
+      return NextResponse.json({ error: 'Unauthorized. Please log in again.' }, { status: 401 });
     }
 
     if (!otp || !newUsername || !newPassword) {

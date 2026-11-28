@@ -47,12 +47,14 @@ export const metadata: Metadata = {
   keywords: ['DJ services', 'event management', 'wedding DJ', 'sound system', 'lighting design', 'Gujarat events'],
   icons: {
     icon: [
-      { url: '/favicon-96x96.png?v=4', sizes: '96x96', type: 'image/png' },
-      { url: '/favicon.svg?v=4', type: 'image/svg+xml' }
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon.svg?v=5', type: 'image/svg+xml' },
+      { url: '/favicon-96x96.png?v=5', sizes: '96x96', type: 'image/png' },
+      { url: '/favicon.png?v=5', sizes: '192x192', type: 'image/png' }
     ],
-    shortcut: '/favicon.ico?v=4',
+    shortcut: '/favicon.ico',
     apple: [
-      { url: '/apple-touch-icon.png?v=4', sizes: '180x180', type: 'image/png' }
+      { url: '/apple-touch-icon.png?v=5', sizes: '180x180', type: 'image/png' }
     ]
   },
   manifest: '/site.webmanifest',
