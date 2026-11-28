@@ -98,7 +98,7 @@ export default function ProjectsSection() {
   return (
     <section 
       ref={containerRef}
-      className="relative bg-[#0C0C0C] rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] -mt-10 sm:-mt-12 md:-mt-14 z-25 pt-12 pb-[14vh] md:pb-[18vh] px-6 md:px-12 flex flex-col items-center"
+      className="relative bg-[#0C0C0C] rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] -mt-10 sm:-mt-12 md:-mt-14 z-25 pt-12 pb-[8vh] md:pb-[10vh] px-6 md:px-12 flex flex-col items-center"
     >
       <div className="text-center max-w-2xl space-y-4 mb-6 md:mb-14 relative z-20">
         <h2 
@@ -155,7 +155,13 @@ function CardWrapper({ project, index, totalCards, globalProgress }: CardWrapper
   const scale = useTransform(scrollYProgress, [0, 1], [1, targetScale]);
 
   return (
-    <div ref={cardRef} className="relative h-[70vh] md:h-[110vh] w-full" style={{ zIndex: index + 10 }}>
+    {/* The last card gets no extra travel, otherwise its wrapper leaves an
+        empty band between the stack and the next section. */}
+    <div
+      ref={cardRef}
+      className={`relative w-full ${index === totalCards - 1 ? '' : 'h-[70vh] md:h-[110vh]'}`}
+      style={{ zIndex: index + 10 }}
+    >
     <div
       className="sticky h-[50vh] md:h-[90vh] w-full flex items-center justify-center"
       style={{
