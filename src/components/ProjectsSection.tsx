@@ -111,7 +111,7 @@ export default function ProjectsSection() {
       </div>
 
       {/* Sticky Stacking Cards Container */}
-      <div className="w-full max-w-6xl space-y-10 md:space-y-16 relative">
+      <div className="w-full max-w-6xl relative">
         {projects.map((project, idx) => {
           return (
             <CardWrapper 
@@ -143,7 +143,9 @@ function CardWrapper({ project, index, totalCards, globalProgress }: CardWrapper
     setIsMobile(window.innerWidth < 768);
   }, []);
 
-  // Monitor this card's viewport position relative to scroll to apply downscale
+  // Progress must come from the tall wrapper, not the sticky child: a pinned
+  // element stops moving, so its own start/end never advance and the scale
+  // freezes (that is why the last card looked unfinished).
   const { scrollYProgress } = useScroll({
     target: cardRef,
     offset: ['start start', 'end start']
@@ -153,13 +155,12 @@ function CardWrapper({ project, index, totalCards, globalProgress }: CardWrapper
   const scale = useTransform(scrollYProgress, [0, 1], [1, targetScale]);
 
   return (
-    <div 
-      ref={cardRef} 
+    <div ref={cardRef} className="relative h-[70vh] md:h-[110vh] w-full" style={{ zIndex: index + 10 }}>
+    <div
       className="sticky h-[50vh] md:h-[90vh] w-full flex items-center justify-center"
-      style={{ 
+      style={{
         top: isMobile ? '64px' : '80px', // Stacks directly on top of each other to hide Card 1 completely
         perspective: 1000,
-        zIndex: index + 10
       }}
     >
       <motion.div 
@@ -198,7 +199,7 @@ function CardWrapper({ project, index, totalCards, globalProgress }: CardWrapper
                 alt={`${project.name} preview 1`}
                 fill
                 sizes="(max-width: 768px) 100vw, 400px"
-                className="object-cover filter brightness-[0.8]"
+                className="object-cover filter brightness-[0.9]"
               />
             </div>
             
@@ -208,7 +209,7 @@ function CardWrapper({ project, index, totalCards, globalProgress }: CardWrapper
                 alt={`${project.name} preview 2`}
                 fill
                 sizes="(max-width: 768px) 100vw, 400px"
-                className="object-cover filter brightness-[0.8]"
+                className="object-cover filter brightness-[0.9]"
               />
             </div>
           </div>
@@ -220,11 +221,12 @@ function CardWrapper({ project, index, totalCards, globalProgress }: CardWrapper
               alt={`${project.name} main cover`}
               fill
               sizes="(max-width: 768px) 100vw, 600px"
-              className="object-cover filter brightness-[0.8]"
+              className="object-cover filter brightness-[0.9]"
             />
           </div>
         </div>
       </motion.div>
+    </div>
     </div>
   );
 }

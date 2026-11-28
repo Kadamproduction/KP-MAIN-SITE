@@ -68,8 +68,8 @@ export default function Footer() {
     <footer className="relative z-20 bg-[#020202] border-t border-white/5 pt-12 md:pt-16 pb-10 px-6 md:px-12">
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-8 lg:gap-10 mb-10 md:mb-12">
         {/* Brand Description */}
-        <div className="space-y-6">
-          <Link href="/" className="flex items-center gap-3 group">
+        <div className="space-y-6 text-center lg:text-left">
+          <Link href="/" className="flex items-center justify-center gap-3 group lg:justify-start">
             <div className="w-16 h-16 flex items-center justify-center flex-shrink-0">
               <img 
                 src="/logo.png" 
@@ -86,7 +86,7 @@ export default function Footer() {
 
 
           {/* Social Links */}
-          <div className="flex gap-4">
+          <div className="flex justify-center gap-4 lg:justify-start">
             {socialLinks.map((soc) => {
               const Icon = soc.icon;
               return (
@@ -119,7 +119,7 @@ export default function Footer() {
                 <Link 
                   href={link.href}
                   onClick={(e) => handleLinkClick(e, link.href)}
-                  className="text-xs text-zinc-550 hover:text-white transition-colors flex items-center gap-1 group"
+                  className="text-sm text-zinc-400 hover:text-white transition-colors flex items-center gap-1 group"
                 >
                   {link.label}
                   <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -144,7 +144,7 @@ export default function Footer() {
                 <Link 
                   href={link.href}
                   onClick={(e) => handleLinkClick(e, link.href)}
-                  className="text-xs text-zinc-550 hover:text-white transition-colors"
+                  className="text-sm text-zinc-400 hover:text-white transition-colors"
                 >
                   {link.label}
                 </Link>
@@ -156,7 +156,7 @@ export default function Footer() {
         {/* Contact Info */}
         <div className="space-y-6">
           <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-white">Contact Us</h4>
-          <ul className="space-y-4 text-xs">
+          <ul className="space-y-4 text-sm">
             <li className="flex gap-3 text-zinc-400">
               <Phone className="w-4 h-4 text-white flex-shrink-0" />
               <div>
@@ -191,10 +191,10 @@ export default function Footer() {
 
       {/* Bottom Bar */}
       <div className="max-w-7xl mx-auto pt-8 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4 text-center">
-        <p className="text-[10px] text-zinc-650">
+        <p className="text-xs text-zinc-500">
           © {currentYear} Kadam Production. All rights reserved.
         </p>
-        <p className="text-[10px] text-zinc-650 flex items-center gap-1">
+        <p className="text-xs text-zinc-500 flex items-center gap-1">
           Designed by <a href="https://www.trishulhub.in" target="_blank" rel="noopener noreferrer" className="text-zinc-400 hover:text-white font-bold uppercase transition-colors">Trishulhub</a>
         </p>
       </div>

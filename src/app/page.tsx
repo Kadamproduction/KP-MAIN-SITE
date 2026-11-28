@@ -412,10 +412,10 @@ export default function HomePage() {
                 playsInline 
                 preload="auto"
                 onLoadedData={() => setVideoLoaded(true)}
-                className="w-full h-full object-cover opacity-40 brightness-[0.9]"
+                className="w-full h-full object-cover opacity-55"
               />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/80" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/75" />
           </div>
 
           {/* Task 4: Social Icons stacked vertically on absolute LEFT side of hero section */}
@@ -496,7 +496,7 @@ export default function HomePage() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: [0, 8, 0] }}
             transition={{ delay: 2, duration: 2, repeat: Infinity }}
-            className="hidden md:flex absolute bottom-8 flex flex-col items-center gap-1.5 text-zinc-550 text-[10px] tracking-[0.2em] font-extrabold uppercase pointer-events-none select-none"
+            className="hidden md:flex absolute bottom-8 flex flex-col items-center gap-1.5 text-zinc-400 text-[11px] tracking-[0.2em] font-extrabold uppercase pointer-events-none select-none"
           >
             <span>Scroll Down</span>
             <ChevronDown className="w-4 h-4 text-zinc-500" />
@@ -769,7 +769,7 @@ export default function HomePage() {
                           alt={item.title} 
                           fill
                           sizes="(max-width: 640px) 100vw, 320px"
-                          className="object-cover filter brightness-[0.7]"
+                          className="object-cover filter brightness-[0.85]"
                         />
                       </div>
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
@@ -814,7 +814,7 @@ export default function HomePage() {
                       alt={item.title} 
                       fill
                       sizes="(max-width: 768px) 50vw, 320px"
-                      className="object-cover filter brightness-[0.7]"
+                      className="object-cover filter brightness-[0.85]"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
                     <span 
