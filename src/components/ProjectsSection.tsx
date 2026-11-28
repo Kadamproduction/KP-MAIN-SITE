@@ -157,7 +157,7 @@ function CardWrapper({ project, index, totalCards, globalProgress }: CardWrapper
   return (
     <div
       ref={cardRef}
-      className={`relative w-full ${index === totalCards - 1 ? '' : 'h-[70vh] md:h-[110vh]'}`}
+      className={`relative w-full ${index === totalCards - 1 ? '' : 'md:h-[110vh]'}`}
       style={{ zIndex: index + 10 }}
     >
     <div
