@@ -80,6 +80,44 @@ const marqueeLowerText = [
   'EVENT MANAGEMENT'
 ];
 
+// Each half of the ribbon repeats the set enough times to stay wider than any
+// desktop viewport (the strip is two identical halves and travels exactly -50%).
+const MARQUEE_REPEATS = 6;
+const marqueeUpperTrack = Array.from({ length: MARQUEE_REPEATS }, () => marqueeUpperText).flat();
+const marqueeLowerTrack = Array.from({ length: MARQUEE_REPEATS }, () => marqueeLowerText).flat();
+
+function MarqueeRow({
+  items,
+  className = '',
+  hoverClass,
+}: {
+  items: string[];
+  className?: string;
+  hoverClass: string;
+}) {
+  return (
+    <div className={`flex w-max whitespace-nowrap py-2 ${className}`}>
+      {[0, 1].map((half) => (
+        <div key={half} className="flex shrink-0 gap-5 pr-5">
+          {items.map((text, idx) => (
+            <div
+              key={`${half}-${idx}`}
+              className={`inline-flex items-center justify-center rounded-xl border border-white/5 bg-white/3 px-4 py-2 transition-colors duration-300 md:px-5 md:py-3 ${hoverClass}`}
+            >
+              <span
+                className="text-xs font-bold tracking-wider text-white md:text-sm"
+                style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+              >
+                {text}
+              </span>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const cylinderStats = [
   {
     number: '1000+',
@@ -504,68 +542,23 @@ export default function HomePage() {
         </section>
 
         {/* 1.3 SERVICES MARQUEE SECTION */}
-        <section className="relative py-4 md:py-5 bg-[#030303] border-y border-white/5 overflow-hidden">
-          {/* Row 1: Left to Right */}
-          <div className="flex gap-5 animate-marquee whitespace-nowrap py-2">
-            {marqueeUpperText.map((text, idx) => (
-              <div 
-                key={idx}
-                className="inline-flex items-center justify-center px-4 py-2 md:px-5 md:py-3 rounded-xl border border-white/5 bg-white/3 backdrop-blur-sm hover:border-[#8B5CF6]/30 hover:bg-[#8B5CF6]/5 transition-all duration-300"
-              >
-                <span 
-                  className="text-xs md:text-sm font-bold tracking-wider text-white"
-                  style={{ fontFamily: 'Space Grotesk, sans-serif' }}
-                >
-                  {text}
-                </span>
-              </div>
-            ))}
-            {/* Duplicated row for loop */}
-            {marqueeUpperText.map((text, idx) => (
-              <div 
-                key={`dup-${idx}`}
-                className="inline-flex items-center justify-center px-4 py-2 md:px-5 md:py-3 rounded-xl border border-white/5 bg-white/3 backdrop-blur-sm hover:border-[#8B5CF6]/30 hover:bg-[#8B5CF6]/5 transition-all duration-300"
-              >
-                <span 
-                  className="text-xs md:text-sm font-bold tracking-wider text-white"
-                  style={{ fontFamily: 'Space Grotesk, sans-serif' }}
-                >
-                  {text}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          {/* Row 2: Right to Left (Reverse direction) */}
-          <div className="flex gap-5 animate-marquee-reverse whitespace-nowrap py-2 mt-3 opacity-70">
-            {marqueeLowerText.map((text, idx) => (
-              <div 
-                key={idx}
-                className="inline-flex items-center justify-center px-4 py-2 md:px-5 md:py-3 rounded-xl border border-white/5 bg-white/3 backdrop-blur-sm hover:border-[#EC4899]/30 hover:bg-[#EC4899]/5 transition-all duration-300"
-              >
-                <span 
-                  className="text-xs md:text-sm font-bold tracking-wider text-white"
-                  style={{ fontFamily: 'Space Grotesk, sans-serif' }}
-                >
-                  {text}
-                </span>
-              </div>
-            ))}
-            {/* Duplicated row */}
-            {marqueeLowerText.map((text, idx) => (
-              <div 
-                key={`dup-rev-${idx}`}
-                className="inline-flex items-center justify-center px-4 py-2 md:px-5 md:py-3 rounded-xl border border-white/5 bg-white/3 backdrop-blur-sm hover:border-[#EC4899]/30 hover:bg-[#EC4899]/5 transition-all duration-300"
-              >
-                <span 
-                  className="text-xs md:text-sm font-bold tracking-wider text-white"
-                  style={{ fontFamily: 'Space Grotesk, sans-serif' }}
-                >
-                  {text}
-                </span>
-              </div>
-            ))}
-          </div>
+        <section
+          aria-hidden="true"
+          className="relative overflow-hidden border-y border-white/5 bg-[#030303] py-4 md:py-5"
+        >
+          <MarqueeRow
+            items={marqueeUpperTrack}
+            className="animate-marquee"
+            hoverClass="hover:border-[#8B5CF6]/30 hover:bg-[#8B5CF6]/5"
+          />
+          <MarqueeRow
+            items={marqueeLowerTrack}
+            className="animate-marquee-reverse mt-3 opacity-80"
+            hoverClass="hover:border-[#EC4899]/30 hover:bg-[#EC4899]/5"
+          />
+          {/* Soft fades so names never get sliced at the viewport edges */}
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-gradient-to-r from-[#030303] to-transparent md:w-24" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 bg-gradient-to-l from-[#030303] to-transparent md:w-24" />
         </section>
 
         {/* Visual Section Divider */}
@@ -872,27 +865,6 @@ export default function HomePage() {
         <Footer />
       </div>
 
-      {/* Tailwind marquee animation styles */}
-      <style jsx global>{`
-        @keyframes marquee {
-          0% { transform: translateX(0%); }
-          100% { transform: translateX(-50%); }
-        }
-        @keyframes marquee-reverse {
-          0% { transform: translateX(-50%); }
-          100% { transform: translateX(0%); }
-        }
-        .animate-marquee {
-          display: flex;
-          width: max-content;
-          animation: marquee 40s linear infinite;
-        }
-        .animate-marquee-reverse {
-          display: flex;
-          width: max-content;
-          animation: marquee-reverse 45s linear infinite;
-        }
-      `}</style>
     </>
   );
 }
