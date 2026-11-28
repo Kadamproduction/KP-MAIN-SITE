@@ -397,7 +397,7 @@ export default function HomePage() {
       <div className="relative min-h-screen bg-black text-white select-none">
         
         {/* HERO SECTION */}
-        <section className="relative min-h-screen md:min-h-0 md:h-[min(100svh,900px)] flex flex-col justify-center items-center overflow-hidden pt-16 pb-12 md:pt-0 md:pb-0">
+        <section className="relative min-h-screen md:min-h-0 md:h-[min(100svh,900px)] flex flex-col justify-center items-center overflow-hidden pt-16 pb-12 md:pt-14 md:pb-0">
           
           {/* Layer 1: Optimized Full Screen Background Video (WebM for Mobile, MP4 for Desktop) */}
           <div className="absolute inset-0 w-full h-full overflow-hidden select-none pointer-events-none">
