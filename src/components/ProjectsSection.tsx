@@ -1,9 +1,8 @@
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useMotionValue, useTransform } from 'framer-motion';
 import LiveProjectButton from './LiveProjectButton';
-import FadeIn from './FadeIn';
 import Image from 'next/image';
 
 interface ProjectItem {
@@ -59,12 +58,6 @@ const projectsData: ProjectItem[] = [
 ];
 
 export default function ProjectsSection() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start start', 'end end']
-  });
-
   const [projects, setProjects] = useState<ProjectItem[]>(projectsData);
 
   useEffect(() => {
@@ -96,10 +89,7 @@ export default function ProjectsSection() {
   }, []);
 
   return (
-    <section 
-      ref={containerRef}
-      className="relative bg-[#0C0C0C] rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] -mt-10 sm:-mt-12 md:-mt-14 z-25 pt-12 pb-[8vh] md:pb-[10vh] px-6 md:px-12 flex flex-col items-center"
-    >
+    <section className="relative bg-[#0C0C0C] rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] -mt-10 sm:-mt-12 md:-mt-14 z-25 pt-12 pb-[8vh] md:pb-[10vh] px-6 md:px-12 flex flex-col items-center">
       <div className="text-center max-w-2xl space-y-4 mb-6 md:mb-14 relative z-20">
         <h2 
           className="text-4xl md:text-6xl font-normal uppercase tracking-wider text-white hero-heading"
@@ -112,17 +102,14 @@ export default function ProjectsSection() {
 
       {/* Sticky Stacking Cards Container */}
       <div className="w-full max-w-6xl relative">
-        {projects.map((project, idx) => {
-          return (
-            <CardWrapper 
-              key={project.id} 
-              project={project} 
-              index={idx} 
-              totalCards={projects.length}
-              globalProgress={scrollYProgress} 
-            />
-          );
-        })}
+        {projects.map((project, idx) => (
+          <CardWrapper
+            key={project.id}
+            project={project}
+            index={idx}
+            totalCards={projects.length}
+          />
+        ))}
       </div>
     </section>
   );
@@ -132,43 +119,66 @@ interface CardWrapperProps {
   project: ProjectItem;
   index: number;
   totalCards: number;
-  globalProgress: any;
 }
 
-function CardWrapper({ project, index, totalCards, globalProgress }: CardWrapperProps) {
+function CardWrapper({ project, index, totalCards }: CardWrapperProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [isMobile, setIsMobile] = useState(false);
+  const cover = useMotionValue(0);
 
   useEffect(() => {
     setIsMobile(window.innerWidth < 768);
   }, []);
 
-  // Progress must come from the tall wrapper, not the sticky child: a pinned
-  // element stops moving, so its own start/end never advance and the scale
-  // freezes (that is why the last card looked unfinished).
-  const { scrollYProgress } = useScroll({
-    target: cardRef,
-    offset: ['start start', 'end start']
-  });
+  // How far the next card has slid over this one: 0 when it touches the bottom
+  // edge, 1 when it sits exactly on top. Read from the live DOM so the motion
+  // follows the real scroll position instead of a guessed range.
+  useEffect(() => {
+    const card = cardRef.current;
+    const next = card?.nextElementSibling as HTMLElement | null;
+    if (!card || !next) return;
 
-  const targetScale = 1 - (totalCards - 1 - index) * 0.03;
-  const scale = useTransform(scrollYProgress, [0, 1], [1, targetScale]);
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const a = card.getBoundingClientRect();
+      const b = next.getBoundingClientRect();
+      const progress = (a.bottom - b.top) / Math.max(1, a.height);
+      cover.set(Math.min(1, Math.max(0, progress)));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+
+    measure();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [cover]);
+
+  // Phones don't stack the cards, so only the sliding motion applies there.
+  const recede = !isMobile && index !== totalCards - 1;
+  const scale = useTransform(cover, [0, 1], recede ? [1, 0.95] : [1, 1]);
+  const lift = useTransform(cover, [0, 1], recede ? [0, -18] : [0, 0]);
+  const veil = useTransform(cover, [0, 1], recede ? [0, 0.45] : [0, 0]);
+
+  // Slow drift inside the image frames while the card is being covered.
+  const imgY = useTransform(cover, [0, 1], [-10, 10]);
+  const imgAltY = useTransform(cover, [0, 1], [8, -8]);
+  const mainY = useTransform(cover, [0, 1], [-14, 14]);
 
   return (
     <div
       ref={cardRef}
-      className={`relative w-full ${index === totalCards - 1 ? '' : 'md:h-[110vh]'}`}
+      className="w-full mb-6 md:mb-0 md:sticky md:top-20"
       style={{ zIndex: index + 10 }}
     >
-    <div
-      className="sticky h-[50vh] md:h-[90vh] w-full flex items-center justify-center"
-      style={{
-        top: isMobile ? '64px' : '80px', // Stacks directly on top of each other to hide Card 1 completely
-        perspective: 1000,
-      }}
-    >
       <motion.div 
-        style={{ scale }}
+        style={{ scale, y: lift, transformOrigin: 'top center' }}
         className="w-full bg-[#0C0C0C] rounded-[30px] sm:rounded-[40px] md:rounded-[50px] border border-[#D7E2EA]/40 p-4 sm:p-6 md:p-8 flex flex-col justify-between shadow-2xl relative overflow-hidden"
       >
         {/* Top Row Layout */}
@@ -198,39 +208,52 @@ function CardWrapper({ project, index, totalCards, globalProgress }: CardWrapper
           {/* Left Column (40% width): 2 stacked images (Desktop only to prevent mobile cutoff) */}
           <div className="hidden md:flex md:col-span-4 flex-col gap-4 justify-between">
             <div className="relative w-full rounded-[20px] sm:rounded-[30px] overflow-hidden border border-white/5 shadow-md h-[140px] lg:h-[190px]">
-              <Image 
-                src={project.images.col1_img1} 
-                alt={`${project.name} preview 1`}
-                fill
-                sizes="(max-width: 768px) 100vw, 400px"
-                className="object-cover filter brightness-[0.9]"
-              />
+              <motion.div className="absolute inset-0" style={{ y: imgY, scale: 1.08 }}>
+                <Image 
+                  src={project.images.col1_img1} 
+                  alt={`${project.name} preview 1`}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 400px"
+                  className="object-cover filter brightness-[0.9]"
+                />
+              </motion.div>
             </div>
             
             <div className="relative w-full rounded-[20px] sm:rounded-[30px] overflow-hidden border border-white/5 shadow-md h-[180px] lg:h-[250px]">
-              <Image 
-                src={project.images.col1_img2} 
-                alt={`${project.name} preview 2`}
-                fill
-                sizes="(max-width: 768px) 100vw, 400px"
-                className="object-cover filter brightness-[0.9]"
-              />
+              <motion.div className="absolute inset-0" style={{ y: imgAltY, scale: 1.08 }}>
+                <Image 
+                  src={project.images.col1_img2} 
+                  alt={`${project.name} preview 2`}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 400px"
+                  className="object-cover filter brightness-[0.9]"
+                />
+              </motion.div>
             </div>
           </div>
 
           {/* Right Column (60% width on desktop, 100% on mobile): 1 tall image */}
           <div className="col-span-1 md:col-span-6 relative rounded-[20px] sm:rounded-[30px] overflow-hidden border border-white/5 shadow-md min-h-[180px] sm:min-h-[220px] md:min-h-0 aspect-[16/10] md:aspect-auto">
-            <Image 
-              src={project.images.col2_img} 
-              alt={`${project.name} main cover`}
-              fill
-              sizes="(max-width: 768px) 100vw, 600px"
-              className="object-cover filter brightness-[0.9]"
-            />
+            <motion.div className="absolute inset-0" style={{ y: mainY, scale: 1.08 }}>
+              <Image 
+                src={project.images.col2_img} 
+                alt={`${project.name} main cover`}
+                fill
+                sizes="(max-width: 768px) 100vw, 600px"
+                className="object-cover filter brightness-[0.9]"
+              />
+            </motion.div>
           </div>
         </div>
+
+        {recede && (
+          <motion.div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-black"
+            style={{ opacity: veil }}
+          />
+        )}
       </motion.div>
-    </div>
     </div>
   );
 }
