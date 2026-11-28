@@ -90,7 +90,7 @@ export default function AboutPage() {
       <CursorFollower />
       <SpotlightNavbar />
 
-      <div className="relative min-h-screen bg-black text-white select-none pb-20">
+      <div className="relative min-h-screen bg-black text-white select-none pb-12 md:pb-16">
         
         {/* SPLIT HERO SECTION */}
         <section className="relative min-h-[60vh] flex items-center overflow-hidden border-b border-white/5 bg-gradient-to-b from-purple-950/10 via-black to-black pt-20 pb-8">
@@ -130,7 +130,7 @@ export default function AboutPage() {
         </section>
 
         {/* STORY & TIMELINE SECTION */}
-        <section className="py-10 md:py-16 max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16">
+        <section className="py-10 md:py-16 max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14">
           {/* Left Column: Counters & Vision */}
           <div className="space-y-8">
             <h3 
@@ -221,7 +221,7 @@ export default function AboutPage() {
         </section>
 
         {/* TEAM CAROUSEL SECTION */}
-        <section className="py-24 max-w-7xl mx-auto px-6 border-t border-white/5">
+        <section className="py-14 md:py-20 max-w-7xl mx-auto px-6 border-t border-white/5">
           <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
             <h2 
               className="text-3xl sm:text-4xl md:text-5xl font-normal uppercase tracking-widest text-white leading-tight"

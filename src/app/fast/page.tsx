@@ -77,7 +77,7 @@ export default function FastOptimizationPage() {
       <div className="absolute bottom-1/4 right-1/4 w-[350px] h-[350px] bg-pink-600/10 rounded-full blur-[100px] pointer-events-none" />
 
       {/* Main Container */}
-      <main className="relative z-10 max-w-4xl mx-auto px-6 py-24 md:py-32 w-full flex-1 flex flex-col justify-center items-center">
+      <main className="relative z-10 max-w-4xl mx-auto px-6 py-16 md:py-24 w-full flex-1 flex flex-col justify-center items-center">
         
         {/* Header Title */}
         <div className="text-center space-y-4 mb-10">

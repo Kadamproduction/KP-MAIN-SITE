@@ -210,7 +210,7 @@ function GalleryContent() {
       <CursorFollower />
       <SpotlightNavbar />
 
-      <div className="relative min-h-screen bg-black text-white select-none pb-20">
+      <div className="relative min-h-screen bg-black text-white select-none pb-12 md:pb-16">
         
         {/* HERO BANNER SECTION */}
         <section className="relative h-[250px] md:h-[350px] pt-16 flex items-center justify-center overflow-hidden border-b border-white/5 bg-gradient-to-b from-purple-900/30 via-black to-black">

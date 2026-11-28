@@ -397,7 +397,7 @@ export default function HomePage() {
       <div className="relative min-h-screen bg-black text-white select-none">
         
         {/* HERO SECTION */}
-        <section className="relative min-h-screen md:h-screen flex flex-col justify-center items-center overflow-hidden pt-16 pb-12 md:pt-0 md:pb-0">
+        <section className="relative min-h-screen md:min-h-0 md:h-[min(100svh,900px)] flex flex-col justify-center items-center overflow-hidden pt-16 pb-12 md:pt-0 md:pb-0">
           
           {/* Layer 1: Optimized Full Screen Background Video (WebM for Mobile, MP4 for Desktop) */}
           <div className="absolute inset-0 w-full h-full overflow-hidden select-none pointer-events-none">
@@ -501,13 +501,13 @@ export default function HomePage() {
         </section>
 
         {/* 1.3 SERVICES MARQUEE SECTION */}
-        <section className="relative py-6 md:py-8 bg-[#030303] border-y border-white/5 overflow-hidden">
+        <section className="relative py-4 md:py-5 bg-[#030303] border-y border-white/5 overflow-hidden">
           {/* Row 1: Left to Right */}
           <div className="flex gap-5 animate-marquee whitespace-nowrap py-2">
             {marqueeUpperText.map((text, idx) => (
               <div 
                 key={idx}
-                className="inline-flex items-center justify-center px-4 py-2.5 md:px-6 md:py-3.5 rounded-xl border border-white/5 bg-white/3 backdrop-blur-sm hover:border-[#8B5CF6]/30 hover:bg-[#8B5CF6]/5 transition-all duration-300"
+                className="inline-flex items-center justify-center px-4 py-2 md:px-5 md:py-3 rounded-xl border border-white/5 bg-white/3 backdrop-blur-sm hover:border-[#8B5CF6]/30 hover:bg-[#8B5CF6]/5 transition-all duration-300"
               >
                 <span 
                   className="text-xs md:text-sm font-bold tracking-wider text-white"
@@ -521,7 +521,7 @@ export default function HomePage() {
             {marqueeUpperText.map((text, idx) => (
               <div 
                 key={`dup-${idx}`}
-                className="inline-flex items-center justify-center px-4 py-2.5 md:px-6 md:py-3.5 rounded-xl border border-white/5 bg-white/3 backdrop-blur-sm hover:border-[#8B5CF6]/30 hover:bg-[#8B5CF6]/5 transition-all duration-300"
+                className="inline-flex items-center justify-center px-4 py-2 md:px-5 md:py-3 rounded-xl border border-white/5 bg-white/3 backdrop-blur-sm hover:border-[#8B5CF6]/30 hover:bg-[#8B5CF6]/5 transition-all duration-300"
               >
                 <span 
                   className="text-xs md:text-sm font-bold tracking-wider text-white"
@@ -534,11 +534,11 @@ export default function HomePage() {
           </div>
 
           {/* Row 2: Right to Left (Reverse direction) */}
-          <div className="flex gap-5 animate-marquee-reverse whitespace-nowrap py-2 mt-4 opacity-70">
+          <div className="flex gap-5 animate-marquee-reverse whitespace-nowrap py-2 mt-3 opacity-70">
             {marqueeLowerText.map((text, idx) => (
               <div 
                 key={idx}
-                className="inline-flex items-center justify-center px-4 py-2.5 md:px-6 md:py-3.5 rounded-xl border border-white/5 bg-white/3 backdrop-blur-sm hover:border-[#EC4899]/30 hover:bg-[#EC4899]/5 transition-all duration-300"
+                className="inline-flex items-center justify-center px-4 py-2 md:px-5 md:py-3 rounded-xl border border-white/5 bg-white/3 backdrop-blur-sm hover:border-[#EC4899]/30 hover:bg-[#EC4899]/5 transition-all duration-300"
               >
                 <span 
                   className="text-xs md:text-sm font-bold tracking-wider text-white"
@@ -552,7 +552,7 @@ export default function HomePage() {
             {marqueeLowerText.map((text, idx) => (
               <div 
                 key={`dup-rev-${idx}`}
-                className="inline-flex items-center justify-center px-4 py-2.5 md:px-6 md:py-3.5 rounded-xl border border-white/5 bg-white/3 backdrop-blur-sm hover:border-[#EC4899]/30 hover:bg-[#EC4899]/5 transition-all duration-300"
+                className="inline-flex items-center justify-center px-4 py-2 md:px-5 md:py-3 rounded-xl border border-white/5 bg-white/3 backdrop-blur-sm hover:border-[#EC4899]/30 hover:bg-[#EC4899]/5 transition-all duration-300"
               >
                 <span 
                   className="text-xs md:text-sm font-bold tracking-wider text-white"
@@ -571,11 +571,11 @@ export default function HomePage() {
         </div>
 
         {/* 1.4 INTERACTIVE VIDEO GRID & CAROUSEL SECTION */}
-        <section className="relative pt-10 pb-10 md:py-28 px-6 md:px-12 bg-black overflow-hidden flex flex-col items-center border-t border-white/5">
+        <section className="relative pt-10 pb-10 md:py-16 xl:py-20 px-6 md:px-12 bg-black overflow-hidden flex flex-col items-center border-t border-white/5">
           {/* Ambient Glow */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-purple-550/5 rounded-full blur-[120px] pointer-events-none" />
           
-          <div className="text-center max-w-4xl space-y-3 mb-16">
+          <div className="text-center max-w-4xl space-y-3 mb-10 md:mb-12">
             <h2 
               className="text-2xl sm:text-4xl md:text-5xl font-normal uppercase tracking-widest leading-normal"
               style={{ fontFamily: 'Space Grotesk, sans-serif' }}
@@ -707,7 +707,7 @@ export default function HomePage() {
         </section>
 
         {/* 1.5 OUR VIBRANTS SECTION (Task 3 Carousel Slider) */}
-        <section className="relative pt-12 pb-20 md:py-28 px-6 md:px-12 bg-[#030303] overflow-hidden border-t border-white/5">
+        <section className="relative pt-12 pb-14 md:py-16 xl:py-20 px-6 md:px-12 bg-[#030303] overflow-hidden border-t border-white/5">
           <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             
             {/* Left Column: Headings & Slide Controls */}
@@ -839,7 +839,7 @@ export default function HomePage() {
         <ProjectsSection />
 
         {/* 1.7 CALL TO ACTION (CTA) SECTION */}
-        <section className="z-30 relative -mt-24 pt-4 pb-20 md:py-12 px-6 md:px-12 bg-[#0C0C0C] md:-mt-16 overflow-hidden flex flex-col items-center justify-center text-center">
+        <section className="z-30 relative -mt-16 pt-4 pb-14 md:py-10 xl:py-12 px-6 md:px-12 bg-[#0C0C0C] md:-mt-12 overflow-hidden flex flex-col items-center justify-center text-center">
           {/* Ambient colorful backdrop glows */}
           <div className="absolute top-0 left-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-[120px] pointer-events-none hidden md:block" />
           <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-pink-500/10 rounded-full blur-[120px] pointer-events-none hidden md:block" />

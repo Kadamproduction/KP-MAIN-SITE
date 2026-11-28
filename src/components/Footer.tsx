@@ -65,8 +65,8 @@ export default function Footer() {
   };
 
   return (
-    <footer className="relative z-20 bg-[#020202] border-t border-white/5 pt-20 pb-10 px-6 md:px-12">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-12 mb-16">
+    <footer className="relative z-20 bg-[#020202] border-t border-white/5 pt-12 md:pt-16 pb-10 px-6 md:px-12">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-8 lg:gap-10 mb-10 md:mb-12">
         {/* Brand Description */}
         <div className="space-y-6">
           <Link href="/" className="flex items-center gap-3 group">

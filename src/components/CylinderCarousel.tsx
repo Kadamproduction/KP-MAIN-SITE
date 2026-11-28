@@ -90,7 +90,7 @@ export default function CylinderCarousel({ items, config = {} }: CylinderCarouse
 
   return (
     <div 
-      className="relative w-full overflow-hidden flex items-center justify-center py-24 select-none cursor-grab active:cursor-grabbing"
+      className="relative w-full overflow-hidden flex items-center justify-center py-12 md:py-16 select-none cursor-grab active:cursor-grabbing"
       style={{ perspective: `${perspective}px` }}
       onMouseDown={(e) => handleStart(e.clientX)}
       onMouseMove={(e) => handleMove(e.clientX)}
