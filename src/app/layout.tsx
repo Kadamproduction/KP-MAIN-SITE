@@ -48,13 +48,13 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
-      { url: '/favicon.svg?v=5', type: 'image/svg+xml' },
-      { url: '/favicon-96x96.png?v=5', sizes: '96x96', type: 'image/png' },
-      { url: '/favicon.png?v=5', sizes: '192x192', type: 'image/png' }
+      { url: '/favicon.svg?v=6', type: 'image/svg+xml' },
+      { url: '/favicon-96x96.png?v=6', sizes: '96x96', type: 'image/png' },
+      { url: '/favicon.png?v=6', sizes: '192x192', type: 'image/png' }
     ],
     shortcut: '/favicon.ico',
     apple: [
-      { url: '/apple-touch-icon.png?v=5', sizes: '180x180', type: 'image/png' }
+      { url: '/apple-touch-icon.png?v=6', sizes: '180x180', type: 'image/png' }
     ]
   },
   manifest: '/site.webmanifest',
