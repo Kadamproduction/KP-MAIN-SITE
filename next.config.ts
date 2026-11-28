@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const r2PublicUrl = process.env.R2_PUBLIC_URL || 'https://pub-fae002ea80ad4682b9a9920a6ba1bcd3.r2.dev';
+const r2PublicUrl = process.env.R2_PUBLIC_URL || 'https://assets.kadamproduction.in';
 
 const nextConfig: NextConfig = {
   images: {
