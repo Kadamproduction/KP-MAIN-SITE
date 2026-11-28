@@ -702,7 +702,7 @@ export default function HomePage() {
                 <button
                   key={idx}
                   onClick={() => scrollToStageSlide(idx)}
-                  className={`w-2 h-2 rounded-full transition-all duration-300 ${idx === activeStageIdx ? 'bg-white w-6' : 'bg-white/20'}`}
+                  className={`relative w-2 h-2 rounded-full transition-all duration-300 after:absolute after:-inset-3 after:content-[''] ${idx === activeStageIdx ? 'bg-white w-6' : 'bg-white/20'}`}
                 />
               ))}
             </div>
