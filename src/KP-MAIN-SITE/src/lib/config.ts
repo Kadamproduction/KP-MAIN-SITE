@@ -1,0 +1,40 @@
+// src/lib/config.ts
+// Single source of truth for environment configuration.
+// Prefer importing from here over reading process.env directly.
+
+const raw = (key: string): string => (process.env[key] ?? "").trim();
+
+export const config = {
+  env: process.env.NODE_ENV ?? "development",
+  isProduction: process.env.NODE_ENV === "production",
+
+  r2: {
+    accountId: raw("R2_ACCOUNT_ID"),
+    accessKeyId: raw("R2_ACCESS_KEY_ID"),
+    secretAccessKey: raw("R2_SECRET_ACCESS_KEY"),
+    bucket: raw("R2_BUCKET_NAME") || "kadam-assets",
+    /** Branded public host for bucket objects, no trailing slash. */
+    publicUrl: (raw("R2_PUBLIC_URL") || "https://assets.kadamproduction.in").replace(/\/+$/, ""),
+  },
+} as const;
+
+/** Names of required variables that are missing or empty. */
+export function missingConfig(): string[] {
+  const required: Array<[string, string]> = [
+    ["R2_ACCOUNT_ID", config.r2.accountId],
+    ["R2_ACCESS_KEY_ID", config.r2.accessKeyId],
+    ["R2_SECRET_ACCESS_KEY", config.r2.secretAccessKey],
+  ];
+  return required.filter(([, value]) => !value).map(([name]) => name);
+}
+
+/**
+ * Fails fast at call time — never at import time, so a build without runtime
+ * secrets still compiles.
+ */
+export function assertConfig(): void {
+  const missing = missingConfig();
+  if (missing.length > 0) {
+    throw new Error(`Missing environment variables: ${missing.join(", ")}`);
+  }
+}
