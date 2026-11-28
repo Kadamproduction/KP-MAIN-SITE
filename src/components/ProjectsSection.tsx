@@ -155,8 +155,6 @@ function CardWrapper({ project, index, totalCards, globalProgress }: CardWrapper
   const scale = useTransform(scrollYProgress, [0, 1], [1, targetScale]);
 
   return (
-    {/* The last card gets no extra travel, otherwise its wrapper leaves an
-        empty band between the stack and the next section. */}
     <div
       ref={cardRef}
       className={`relative w-full ${index === totalCards - 1 ? '' : 'h-[70vh] md:h-[110vh]'}`}
