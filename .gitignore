@@ -42,3 +42,6 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# env templates are safe to commit
+!.env.example

@@ -2,6 +2,8 @@ import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { s3 } from '@/utils/s3';
 import { NextResponse } from 'next/server';
 import { adminTokenFrom } from '@/lib/adminToken';
+import { config } from '@/lib/config';
+import { handleRoute } from '@/lib/api';
 import sharp from 'sharp';
 import path from 'path';
 import { execFileSync } from 'child_process';
@@ -19,7 +21,7 @@ function getFFmpegPath() {
   return 'ffmpeg'; // system fallback
 }
 
-export async function POST(request: Request): Promise<NextResponse> {
+async function handlePost(request: Request): Promise<NextResponse> {
   // Uploads write to R2 — only an authenticated admin session may do that.
   const session = await adminTokenFrom(request);
   if (!session) {
@@ -108,7 +110,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         const webmFilename = `${baseName}.webm`;
         console.log(`Uploading WebM companion to R2: ${webmFilename}...`);
         const putWebmCmd = new PutObjectCommand({
-          Bucket: process.env.R2_BUCKET_NAME,
+          Bucket: config.r2.bucket,
           Key: webmFilename,
           Body: compressedWebmBuffer,
           ContentType: 'video/webm',
@@ -131,7 +133,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     // Upload to Cloudflare R2
     const command = new PutObjectCommand({
-      Bucket: process.env.R2_BUCKET_NAME,
+      Bucket: config.r2.bucket,
       Key: filename,
       Body: buffer,
       ContentType: contentType,
@@ -140,7 +142,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     await s3.send(command);
 
     // Return the response matching @vercel/blob schema
-    const fileUrl = `${process.env.R2_PUBLIC_URL}/${filename}`;
+    const fileUrl = `${config.r2.publicUrl}/${filename}`;
     return NextResponse.json({ url: fileUrl });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
@@ -148,3 +150,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 }
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60; // 60 seconds (maximum timeout limit for Vercel functions)
+
+export function POST(request: Request) {
+  return handleRoute('upload', () => handlePost(request));
+}

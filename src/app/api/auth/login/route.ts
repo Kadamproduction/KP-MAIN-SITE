@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { vercelDb } from '@/utils/vercelDb';
 import { verifyPassword } from '@/utils/crypto';
 import { ADMIN_COOKIE, ADMIN_TTL_MS, signAdminToken } from '@/lib/adminToken';
+import { config } from '@/lib/config';
 
 // In-memory IP throttle. Vercel keeps one instance warm most of the time and
 // the account lockout below is the durable limit; this just stops rapid sprays.
@@ -125,7 +126,7 @@ export async function POST(request: Request) {
         path: '/',
         maxAge: Math.floor(ADMIN_TTL_MS / 1000),
         sameSite: 'strict',
-        secure: process.env.NODE_ENV === 'production',
+        secure: config.isProduction,
         // The console sends this token in API bodies; it must not be readable
         // by third-party scripts, but the admin app itself needs it.
         httpOnly: false,

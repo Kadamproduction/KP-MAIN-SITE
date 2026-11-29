@@ -1,5 +1,6 @@
 import { GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import { s3 } from './s3';
+import { config } from '@/lib/config';
 
 export interface SiteSettings {
   email: string;
@@ -213,7 +214,7 @@ const DEFAULT_ABOUT: DBAbout = {
 async function getFullDb(): Promise<any> {
   try {
     const command = new GetObjectCommand({
-      Bucket: process.env.R2_BUCKET_NAME,
+      Bucket: config.r2.bucket,
       Key: 'database.json',
     });
     const response = await s3.send(command);
@@ -260,7 +261,7 @@ async function getFullDb(): Promise<any> {
 async function saveFullDb(data: any): Promise<void> {
   try {
     const command = new PutObjectCommand({
-      Bucket: process.env.R2_BUCKET_NAME,
+      Bucket: config.r2.bucket,
       Key: 'database.json',
       Body: JSON.stringify(data, null, 2),
       ContentType: 'application/json',

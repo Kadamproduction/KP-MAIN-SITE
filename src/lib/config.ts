@@ -8,6 +8,11 @@ export const config = {
   env: process.env.NODE_ENV ?? "development",
   isProduction: process.env.NODE_ENV === "production",
 
+  admin: {
+    /** HMAC secret for signed admin session cookies. */
+    secret: raw("ADMIN_AUTH_SECRET"),
+  },
+
   r2: {
     accountId: raw("R2_ACCOUNT_ID"),
     accessKeyId: raw("R2_ACCESS_KEY_ID"),

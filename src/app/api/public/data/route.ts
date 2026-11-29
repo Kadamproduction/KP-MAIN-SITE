@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { vercelDb } from '@/utils/vercelDb';
+import { handleRoute } from '@/lib/api';
 
-export async function GET() {
+async function handleGet() {
   try {
     const [settings, images, videos, services, vibrants, signatures, about] = await Promise.all([
       vercelDb.getSettings(),
@@ -33,3 +34,7 @@ export async function GET() {
 }
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+
+export function GET() {
+  return handleRoute('public-data', () => handleGet());
+}

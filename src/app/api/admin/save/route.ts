@@ -3,14 +3,15 @@ import { vercelDb } from '@/utils/vercelDb';
 import { adminTokenFrom } from '@/lib/adminToken';
 import { DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { s3 } from '@/utils/s3';
+import { config } from '@/lib/config';
 
 async function deleteFromR2(url: string) {
   try {
-    const publicUrlPrefix = process.env.R2_PUBLIC_URL || '';
+    const publicUrlPrefix = config.r2.publicUrl;
     if (url.startsWith(publicUrlPrefix)) {
       const key = url.replace(`${publicUrlPrefix}/`, '');
       const command = new DeleteObjectCommand({
-        Bucket: process.env.R2_BUCKET_NAME,
+        Bucket: config.r2.bucket,
         Key: key,
       });
       await s3.send(command);

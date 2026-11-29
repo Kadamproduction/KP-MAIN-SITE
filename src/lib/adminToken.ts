@@ -3,6 +3,8 @@
 //
 // Token format: base64url(JSON payload) + "." + base64url(HMAC-SHA256)
 
+import { config } from './config';
+
 export const ADMIN_COOKIE = 'admin_token';
 export const ADMIN_TTL_MS = 24 * 60 * 60 * 1000;
 
@@ -14,9 +16,9 @@ export type AdminTokenPayload = {
 };
 
 function secret(): string | null {
-  const s = process.env.ADMIN_AUTH_SECRET;
+  const s = config.admin.secret;
   if (s && s.trim().length >= 16) return s;
-  if (process.env.NODE_ENV !== 'production') {
+  if (!config.isProduction) {
     return 'kadam-admin-local-development-secret';
   }
   return null;

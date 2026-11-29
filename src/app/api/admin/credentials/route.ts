@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import { vercelDb } from '@/utils/vercelDb';
 import { adminTokenFrom } from '@/lib/adminToken';
+import { handleRoute } from '@/lib/api';
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   try {
     const { token } = await request.json();
 
@@ -25,3 +26,7 @@ export async function POST(request: Request) {
 }
 
 export const dynamic = 'force-dynamic';
+
+export function POST(request: Request) {
+  return handleRoute('admin-credentials', () => handlePost(request));
+}
