@@ -34,6 +34,23 @@ h1, h2, h3, h4, h5, h6, .hero-heading {
   font-weight: 600 !important;
 }
 
+/* Brand mark scale. Tied to the viewport (not fixed px) so the same logo looks
+   right on an iPhone, an iPad in either orientation and a MacBook: it can never
+   swallow the hero copy, and it grows on large screens. vh is declared first as
+   the fallback for browsers without svh. */
+.hero-logo {
+  width: clamp(170px, 62vw, 240px);
+}
+@media (min-width: 640px) {
+  .hero-logo { width: clamp(240px, 52vw, 300px); }
+}
+@media (min-width: 768px) {
+  .hero-logo { width: min(38vw, 48vh, 380px); width: min(38vw, 48svh, 380px); }
+}
+@media (min-width: 1024px) {
+  .hero-logo { width: min(34vw, 44vh, 430px); width: min(34vw, 44svh, 430px); }
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
