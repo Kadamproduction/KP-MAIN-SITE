@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
+import { motion, useMotionValueEvent, useScroll } from 'framer-motion';
 import { 
   ArrowRight, Calendar, Sparkles, Volume2, 
   Music, Lightbulb, PartyPopper, Play, Clock, 
@@ -314,16 +314,55 @@ export default function HomePage() {
   ]);
 
   const vibrantsSliderRef = useRef<HTMLDivElement>(null);
+  const vibrantsDesktopRef = useRef<HTMLDivElement>(null);
+  const vibrantsSectionRef = useRef<HTMLDivElement>(null);
   const [activeVibrantIdx, setActiveVibrantIdx] = useState(0);
 
-  // Static slider: no autoplay, no scroll animation. The arrows only swap the
-  // visible pair, with no transition between states.
-  const [visibleVibrantIdx, setVisibleVibrantIdx] = useState(0);
+  // Desktop slider is driven by page scroll instead of a timer: the section
+  // pins for a few viewports and the card pair advances one step at a time as
+  // the visitor scrolls through it.
+  const [desktopVibrantIdx, setDesktopVibrantIdx] = useState(0);
+  const [vibrantCardStep, setVibrantCardStep] = useState(0);
   const maxVibrantIdx = Math.max(0, vibrantsItems.length - 2);
-  const vibrantIndex = Math.min(visibleVibrantIdx, maxVibrantIdx);
+  const vibrantIndex = Math.min(desktopVibrantIdx, maxVibrantIdx);
 
-  const scrollVibrantsLeft = () => setVisibleVibrantIdx(Math.max(0, vibrantIndex - 1));
-  const scrollVibrantsRight = () => setVisibleVibrantIdx(Math.min(maxVibrantIdx, vibrantIndex + 1));
+  const { scrollYProgress: vibrantsScrollProgress } = useScroll({
+    target: vibrantsSectionRef,
+    offset: ['start start', 'end end'],
+  });
+
+  useMotionValueEvent(vibrantsScrollProgress, 'change', (progress) => {
+    if (typeof window === 'undefined' || window.innerWidth < 768) return;
+    setDesktopVibrantIdx(Math.round(progress * maxVibrantIdx));
+  });
+
+  // Distance to move for one card: its rendered width plus the 24px gap.
+  useEffect(() => {
+    const slider = vibrantsDesktopRef.current;
+    if (!slider) return;
+    const measure = () => {
+      const card = slider.querySelector<HTMLElement>('[data-vibrant-card]');
+      setVibrantCardStep(card ? card.offsetWidth + 24 : 0);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(slider);
+    return () => observer.disconnect();
+  }, [vibrantsItems.length]);
+
+  // Arrow buttons still work: they scroll the page to the matching pin step.
+  const scrollVibrantsTo = (targetIdx: number) => {
+    const section = vibrantsSectionRef.current;
+    if (!section) return;
+    const clamped = Math.max(0, Math.min(maxVibrantIdx, targetIdx));
+    const top = section.getBoundingClientRect().top + window.scrollY;
+    const pinDistance = Math.max(0, section.offsetHeight - window.innerHeight);
+    const progress = maxVibrantIdx === 0 ? 0 : clamped / maxVibrantIdx;
+    window.scrollTo({ top: top + progress * pinDistance, behavior: 'smooth' });
+  };
+
+  const scrollVibrantsLeft = () => scrollVibrantsTo(vibrantIndex - 1);
+  const scrollVibrantsRight = () => scrollVibrantsTo(vibrantIndex + 1);
 
   const scrollVibrantsMobile = (direction: 'left' | 'right') => {
     if (vibrantsSliderRef.current) {
@@ -704,8 +743,9 @@ export default function HomePage() {
         </section>
 
         {/* 1.5 OUR VIBRANTS SECTION (Task 3 Carousel Slider) */}
-        <section className="relative pt-12 pb-14 md:py-16 xl:py-20 px-6 md:px-12 bg-[#030303] overflow-hidden border-t border-white/5">
-          <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div ref={vibrantsSectionRef} className="relative md:h-[280vh] bg-[#030303]">
+        <section className="relative md:sticky md:top-0 md:min-h-screen md:flex md:flex-col md:justify-center pt-12 pb-14 md:py-16 xl:py-20 px-6 md:px-12 bg-[#030303] overflow-hidden border-t border-white/5">
+          <div className="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             
             {/* Left Column: Headings & Slide Controls */}
             <div className="lg:col-span-5 flex flex-col justify-between lg:h-full lg:py-6 space-y-4 lg:space-y-8 pb-4 lg:pb-0">
@@ -794,13 +834,19 @@ export default function HomePage() {
                 </button>
               </div>
 
-              {/* Desktop Slider: two static cards, no transition */}
-              <div className="hidden md:flex gap-6 overflow-hidden pb-6">
-                {vibrantsItems.slice(vibrantIndex, vibrantIndex + 2).map((item) => (
-                  <div
-                    key={item.title}
-                    className="w-[calc(50%-12px)] aspect-[3/4] flex-shrink-0 rounded-3xl overflow-hidden relative border border-white/5 bg-zinc-950/40 shadow-lg group transition-all duration-500 hover:border-purple-500/20"
-                  >
+              {/* Desktop Slider: pinned and scroll driven, advances one card per step */}
+              <div ref={vibrantsDesktopRef} className="hidden md:block overflow-hidden pb-6">
+                <motion.div
+                  className="flex gap-6"
+                  animate={{ x: -vibrantIndex * vibrantCardStep }}
+                  transition={{ type: 'tween', ease: [0.22, 1, 0.36, 1], duration: 0.45 }}
+                >
+                  {vibrantsItems.map((item) => (
+                    <div
+                      key={item.title}
+                      data-vibrant-card
+                      className="w-[calc(50%-12px)] aspect-[3/4] flex-shrink-0 rounded-3xl overflow-hidden relative border border-white/5 bg-zinc-950/40 shadow-lg group transition-all duration-500 hover:border-purple-500/20"
+                    >
                       <Image 
                         src={item.image} 
                         alt={item.title} 
@@ -816,7 +862,8 @@ export default function HomePage() {
                         {item.title}
                       </span>
                     </div>
-                ))}
+                  ))}
+                </motion.div>
               </div>
 
               {/* Description block aligned under the starting edge of the carousel */}
@@ -829,6 +876,7 @@ export default function HomePage() {
 
           </div>
         </section>
+        </div>
 
         {/* Task 2: Sticky stacking Projects section */}
         <ProjectsSection />
