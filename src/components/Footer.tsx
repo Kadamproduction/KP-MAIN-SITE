@@ -168,7 +168,7 @@ export default function Footer() {
             </li>
             <li className="flex gap-3 text-zinc-400">
               <Mail className="w-4 h-4 text-white flex-shrink-0" />
-              <a href={`mailto:${siteSettings.email}`} className="hover:text-white transition-all block">
+              <a href={`mailto:${siteSettings.email}`} className="hover:text-white transition-all block break-all">
                 {siteSettings.email}
               </a>
             </li>
