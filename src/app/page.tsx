@@ -135,7 +135,7 @@ const cylinderStats = [
   },
   {
     number: '500+',
-    label: 'BARRAT ON WHEELS',
+    label: 'BARAAT ON WHEELS',
     description: 'Lights up, volume high, energy matched',
     icon: Volume2,
     color: '#06B6D4'
@@ -313,16 +313,17 @@ export default function HomePage() {
     { title: 'UNIQUE EVENTS', image: '/images/Untitled-design-25_f2t475.png' }
   ]);
 
-  const scrollVibrantsLeft = () => {
-    setVibrantsItems((prev) => [prev[prev.length - 1], ...prev.slice(0, prev.length - 1)]);
-  };
-
-  const scrollVibrantsRight = () => {
-    setVibrantsItems((prev) => [...prev.slice(1), prev[0]]);
-  };
-
   const vibrantsSliderRef = useRef<HTMLDivElement>(null);
   const [activeVibrantIdx, setActiveVibrantIdx] = useState(0);
+
+  // Static slider: no autoplay, no scroll animation. The arrows only swap the
+  // visible pair, with no transition between states.
+  const [visibleVibrantIdx, setVisibleVibrantIdx] = useState(0);
+  const maxVibrantIdx = Math.max(0, vibrantsItems.length - 2);
+  const vibrantIndex = Math.min(visibleVibrantIdx, maxVibrantIdx);
+
+  const scrollVibrantsLeft = () => setVisibleVibrantIdx(Math.max(0, vibrantIndex - 1));
+  const scrollVibrantsRight = () => setVisibleVibrantIdx(Math.min(maxVibrantIdx, vibrantIndex + 1));
 
   const scrollVibrantsMobile = (direction: 'left' | 'right') => {
     if (vibrantsSliderRef.current) {
@@ -363,28 +364,6 @@ export default function HomePage() {
     }, 6000); // 6 seconds auto scroll
     return () => clearInterval(timer);
   }, [activeStageIdx, isReady]);
-
-  // Autoplay slider for Choose Our Vibrants Section (both mobile & desktop, every 3s)
-  useEffect(() => {
-    if (!isReady) return;
-    const timer = setInterval(() => {
-      if (window.innerWidth < 768) {
-        if (vibrantsSliderRef.current) {
-          const slider = vibrantsSliderRef.current;
-          const slideWidth = slider.clientWidth + 16;
-          const nextIdx = (activeVibrantIdx + 1) % vibrantsItems.length;
-          setActiveVibrantIdx(nextIdx);
-          slider.scrollTo({
-            left: slideWidth * nextIdx,
-            behavior: 'smooth'
-          });
-        }
-      } else {
-        scrollVibrantsRight();
-      }
-    }, 3000);
-    return () => clearInterval(timer);
-  }, [isReady, activeVibrantIdx, vibrantsItems.length]);
 
   // Fetch stage videos and vibrants from Vercel KV public endpoint on mount
   useEffect(() => {
@@ -480,7 +459,7 @@ export default function HomePage() {
           {/* Task 4: Social Icons stacked vertically on absolute LEFT side of hero section */}
           <div className="hidden lg:flex absolute left-5 top-1/2 -translate-y-1/2 flex-col gap-3 z-30">
             {[
-              { name: 'Instagram', icon: InstagramIcon, href: 'https://www.instagram.com/kadamproduction?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==' },
+              { name: 'Instagram', icon: InstagramIcon, href: 'https://www.instagram.com/kadamproduction/' },
               { name: 'WhatsApp', icon: WhatsAppIcon, href: whatsappUrl },
               { name: 'Email', icon: Mail, href: `mailto:${siteSettings.email}?body=Hi%20kadam%20Production%20` }
             ].map((social) => {
@@ -511,6 +490,7 @@ export default function HomePage() {
             {/* Left Side: Headlines (Last on mobile, centered text) */}
             <div className="md:col-span-7 order-last md:order-first flex flex-col justify-center items-center md:items-start text-center md:text-left space-y-6 pt-0 -mt-3 md:pt-0 md:mt-0">
               {/* Extra spacing in between Gloock font headings */}
+              <h1 className="sr-only">Kadam Production — DJ, sound and light production for weddings, festivals and concerts in Surat</h1>
               <div className="space-y-4">
                 <h2 className="text-3xl xs:text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-normal tracking-wider text-white uppercase leading-none" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
                   CREATING
@@ -519,7 +499,7 @@ export default function HomePage() {
                   ATMOSPHERE
                 </h2>
                 <h2 className="text-2xl xs:text-3xl sm:text-4xl lg:text-6xl xl:text-7xl font-normal tracking-wider text-white uppercase leading-none" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-                  NOT JUST EVENT
+                  NOT JUST AN EVENT
                 </h2>
               </div>
 
@@ -736,7 +716,7 @@ export default function HomePage() {
                 >
                   <span className="text-white block mb-2">CHOOSE</span>
                   <span className="text-white hero-heading block">
-                    OUR VIBRANTS
+                    OUR VIBE
                   </span>
                 </h2>
                 {/* White subtitle under heading */}
@@ -814,30 +794,28 @@ export default function HomePage() {
                 </button>
               </div>
 
-              {/* Desktop Slider Container (Shows multiple cards side-by-side) */}
+              {/* Desktop Slider: two static cards, no transition */}
               <div className="hidden md:flex gap-6 overflow-hidden pb-6">
-                {vibrantsItems.slice(0, 2).map((item, idx) => (
-                  <motion.div 
+                {vibrantsItems.slice(vibrantIndex, vibrantIndex + 2).map((item) => (
+                  <div
                     key={item.title}
-                    layout
-                    transition={{ type: 'spring', stiffness: 100, damping: 20 }}
                     className="w-[calc(50%-12px)] aspect-[3/4] flex-shrink-0 rounded-3xl overflow-hidden relative border border-white/5 bg-zinc-950/40 shadow-lg group transition-all duration-500 hover:border-purple-500/20"
                   >
-                    <Image 
-                      src={item.image} 
-                      alt={item.title} 
-                      fill
-                      sizes="(max-width: 768px) 50vw, 320px"
-                      className="object-cover filter brightness-[0.85]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-                    <span 
-                      className="absolute bottom-6 left-6 text-white font-normal tracking-widest text-sm uppercase" 
-                      style={{ fontFamily: 'Space Grotesk, sans-serif' }}
-                    >
-                      {item.title}
-                    </span>
-                  </motion.div>
+                      <Image 
+                        src={item.image} 
+                        alt={item.title} 
+                        fill
+                        sizes="(max-width: 768px) 50vw, 320px"
+                        className="object-cover filter brightness-[0.85]"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+                      <span 
+                        className="absolute bottom-6 left-6 text-white font-normal tracking-widest text-sm uppercase" 
+                        style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+                      >
+                        {item.title}
+                      </span>
+                    </div>
                 ))}
               </div>
 
