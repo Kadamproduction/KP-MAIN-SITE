@@ -46,9 +46,14 @@ h1, h2, h3, h4, h5, h6, .hero-heading {
 }
 @media (min-width: 768px) {
   .hero-logo { width: min(38vw, 48vh, 380px); width: min(38vw, 48svh, 380px); }
+  /* The Lottie artwork is a 16:9 canvas inside this square box, so the round
+     mark only drew at about half the box width. Scale the artwork itself (a
+     visual transform only, no layout change) so it balances the headline. */
+  .hero-logo > div { transform: scale(1.7); transform-origin: center; }
 }
 @media (min-width: 1024px) {
   .hero-logo { width: min(34vw, 44vh, 430px); width: min(34vw, 44svh, 430px); }
+  .hero-logo > div { transform: scale(2); transform-origin: center; }
 }
 
 /* Custom Scrollbar */
