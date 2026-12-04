@@ -7,6 +7,7 @@ import {
   Film, Phone, Mail, MapPin, Clock, ArrowUpRight, ChevronDown 
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { GOOGLE_MAPS_PLACE_URL } from '@/lib/siteLinks';
 
 const InstagramIcon = (props: any) => (
   <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -35,7 +36,7 @@ export default function Footer() {
   const whatsappUrl = `https://wa.me/91${siteSettings.phone_1}`;
 
   const socialLinks = [
-    { name: 'Instagram', icon: InstagramIcon, href: 'https://www.instagram.com/kadamproduction?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==' },
+    { name: 'Instagram', icon: InstagramIcon, href: 'https://www.instagram.com/kadamproduction/' },
     { name: 'Email', icon: Mail, href: `mailto:${siteSettings.email}?body=Hi%20kadam%20Production%20` },
     { name: 'WhatsApp', icon: WhatsAppIcon, href: whatsappUrl },
   ];
@@ -78,7 +79,7 @@ export default function Footer() {
               />
             </div>
             <div>
-              <h4 className="text-md font-black tracking-tight text-white">KADAM PRODUCTION</h4>
+              <span className="text-md font-black tracking-tight text-white">KADAM PRODUCTION</span>
             </div>
           </Link>
           
@@ -95,9 +96,10 @@ export default function Footer() {
                   href={soc.href}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label={`Kadam Production on ${soc.name}`}
                   className="h-11 w-11 rounded-xl bg-white/3 border border-white/5 flex items-center justify-center text-zinc-400 hover:text-white hover:bg-gradient-to-tr hover:from-purple-500 hover:to-pink-500 transition-all duration-300 hover:scale-110 cursor-pointer"
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-4 h-4" aria-hidden="true" />
                 </a>
               );
             })}
@@ -110,7 +112,7 @@ export default function Footer() {
             onClick={() => setQuickLinksOpen(!quickLinksOpen)}
             className="flex items-center justify-between w-full text-left lg:pointer-events-none focus:outline-none"
           >
-            <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-white">Quick Navigation</h4>
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-white">Quick Navigation</span>
             <ChevronDown className={`w-4 h-4 text-zinc-400 transition-transform duration-300 lg:hidden ${quickLinksOpen ? 'rotate-180' : ''}`} />
           </button>
           <ul className={`space-y-3 transition-all duration-300 ${quickLinksOpen ? 'block' : 'hidden lg:block'}`}>
@@ -135,7 +137,7 @@ export default function Footer() {
             onClick={() => setServicesLinksOpen(!servicesLinksOpen)}
             className="flex items-center justify-between w-full text-left lg:pointer-events-none focus:outline-none"
           >
-            <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-white">Our Services</h4>
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-white">Our Services</span>
             <ChevronDown className={`w-4 h-4 text-zinc-400 transition-transform duration-300 lg:hidden ${servicesLinksOpen ? 'rotate-180' : ''}`} />
           </button>
           <ul className={`space-y-3 transition-all duration-300 ${servicesLinksOpen ? 'block' : 'hidden lg:block'}`}>
@@ -155,7 +157,7 @@ export default function Footer() {
 
         {/* Contact Info */}
         <div className="space-y-6">
-          <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-white">Contact Us</h4>
+          <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-white">Contact Us</h3>
           <ul className="space-y-4 text-sm">
             <li className="flex gap-3 text-zinc-400">
               <Phone className="w-4 h-4 text-white flex-shrink-0" />
@@ -173,7 +175,7 @@ export default function Footer() {
             <li className="flex gap-3 text-zinc-400">
               <MapPin className="w-4 h-4 text-white flex-shrink-0" />
               <a 
-                href={`https://maps.google.com/?q=${encodeURIComponent(siteSettings.address || '')}`} 
+                href={GOOGLE_MAPS_PLACE_URL} 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 className="hover:text-white transition-colors"

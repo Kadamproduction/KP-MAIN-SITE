@@ -9,6 +9,7 @@ import CursorFollower from '@/components/CursorFollower';
 import SpotlightNavbar from '@/components/SpotlightNavbar';
 import Footer from '@/components/Footer';
 import { useAuth } from '@/context/AuthContext';
+import { GOOGLE_MAPS_PLACE_URL } from '@/lib/siteLinks';
 
 const InstagramIcon = (props: any) => (
   <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -118,7 +119,7 @@ export default function ContactPage() {
                   <Phone className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-zinc-550 uppercase tracking-widest mb-1">Call Us</h4>
+                  <h2 className="text-xs font-bold text-zinc-550 uppercase tracking-widest mb-1">Call Us</h2>
                   <a href={`tel:+91${siteSettings.phone_1}`} className="text-lg font-bold text-white hover:text-zinc-300 block transition-colors">
                     +91 {siteSettings.phone_1}
                   </a>
@@ -136,9 +137,9 @@ export default function ContactPage() {
                   <InstagramIcon className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-zinc-550 uppercase tracking-widest mb-1">Instagram</h4>
+                  <h2 className="text-xs font-bold text-zinc-550 uppercase tracking-widest mb-1">Instagram</h2>
                   <a 
-                    href="https://www.instagram.com/kadamproduction?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" 
+                    href="https://www.instagram.com/kadamproduction/" 
                     target="_blank" 
                     rel="noopener noreferrer" 
                     className="text-lg font-bold text-white hover:text-zinc-300 block transition-colors"
@@ -156,7 +157,7 @@ export default function ContactPage() {
                   <Mail className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-zinc-550 uppercase tracking-widest mb-1">Email Enquiries</h4>
+                  <h2 className="text-xs font-bold text-zinc-550 uppercase tracking-widest mb-1">Email Enquiries</h2>
                   <a href={`mailto:${siteSettings.email}`} className="text-[13px] sm:text-sm font-bold text-white hover:text-zinc-300 block break-all transition-colors">
                     {siteSettings.email}
                   </a>
@@ -166,7 +167,7 @@ export default function ContactPage() {
 
             {/* CARD 4: LOCATION */}
             <a 
-              href={`https://maps.google.com/?q=${encodeURIComponent(siteSettings.address || '')}`} 
+              href={GOOGLE_MAPS_PLACE_URL} 
               target="_blank" 
               rel="noopener noreferrer" 
               className="bg-zinc-900/40 border border-white/5 p-5 rounded-2xl shadow-lg flex flex-col justify-between hover:border-white/20 hover:bg-white/3 transition-all duration-300 group cursor-pointer"
@@ -176,7 +177,7 @@ export default function ContactPage() {
                   <MapPin className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-zinc-550 uppercase tracking-widest mb-1">Corporate HQ</h4>
+                  <h2 className="text-xs font-bold text-zinc-550 uppercase tracking-widest mb-1">Corporate HQ</h2>
                   <p className="text-sm font-bold text-white leading-normal hover:text-zinc-300 transition-colors">{siteSettings.address || 'Gaurav Path Road, Palanpur, Surat, Gujarat'}</p>
                   <p className="text-zinc-500 text-xs font-semibold mt-1">Service Area: All India</p>
                 </div>
