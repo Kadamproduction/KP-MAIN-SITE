@@ -115,11 +115,11 @@ export default function AboutPage() {
         </section>
 
         {/* STORY & TIMELINE SECTION */}
-        <section className="py-10 md:py-16 max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14">
+        <section className="relative py-10 md:py-16 max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-start">
           {/* Left Column: Counters & Vision */}
-          <div className="space-y-8">
-            <h3 
-              className="text-2xl sm:text-3xl font-normal uppercase tracking-wider text-white"
+          <div className="relative min-w-0 space-y-8">
+            <h3
+              className="text-2xl sm:text-3xl font-normal uppercase tracking-wider text-white mb-4 break-words"
               style={{ fontFamily: 'Space Grotesk, sans-serif' }}
             >
               OUR VISION & VALUES
@@ -164,9 +164,9 @@ export default function AboutPage() {
           </div>
 
           {/* Right Column: Timeline */}
-          <div className="space-y-6">
-            <h3 
-              className="text-2xl sm:text-3xl font-normal uppercase tracking-wider text-white mb-8"
+          <div className="relative min-w-0 space-y-6">
+            <h3
+              className="text-2xl sm:text-3xl font-normal uppercase tracking-wider text-white mb-8 break-words"
               style={{ fontFamily: 'Space Grotesk, sans-serif' }}
             >
               OUR JOURNEY
