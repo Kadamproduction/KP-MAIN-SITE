@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
-import { motion, useMotionValue, useTransform } from 'framer-motion';
+import { motion, useMotionValue, useTransform, useReducedMotion } from 'framer-motion';
 import LiveProjectButton from './LiveProjectButton';
 import Image from 'next/image';
 
@@ -89,10 +89,10 @@ export default function ProjectsSection() {
   }, []);
 
   return (
-    <section className="relative bg-[#0C0C0C] rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] -mt-10 sm:-mt-12 md:-mt-14 z-25 pt-12 pb-[8vh] md:pb-[10vh] px-6 md:px-12 flex flex-col items-center">
+    <section className="relative bg-[#0C0C0C] rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] -mt-10 sm:-mt-12 md:-mt-14 z-25 pt-12 pb-[10vh] gutter-x flex flex-col items-center">
       <div className="text-center max-w-2xl space-y-4 mb-6 md:mb-14 relative z-20">
         <h2 
-          className="text-4xl md:text-6xl font-normal uppercase tracking-wider text-white hero-heading"
+          className="text-fluid-title font-normal uppercase tracking-wider text-white hero-heading"
           style={{ fontFamily: 'Space Grotesk, sans-serif' }}
         >
           SIGNATURE PRODUCTIONS
@@ -101,7 +101,7 @@ export default function ProjectsSection() {
       </div>
 
       {/* Sticky Stacking Cards Container */}
-      <div className="w-full max-w-6xl relative">
+      <div className="w-full max-w-[80rem] relative">
         {projects.map((project, idx) => (
           <CardWrapper
             key={project.id}
@@ -123,12 +123,8 @@ interface CardWrapperProps {
 
 function CardWrapper({ project, index, totalCards }: CardWrapperProps) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const [isMobile, setIsMobile] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
   const cover = useMotionValue(0);
-
-  useEffect(() => {
-    setIsMobile(window.innerWidth < 768);
-  }, []);
 
   // How far the next card has slid over this one: 0 when it touches the bottom
   // edge, 1 when it sits exactly on top. Read from the live DOM so the motion
@@ -160,21 +156,23 @@ function CardWrapper({ project, index, totalCards }: CardWrapperProps) {
     };
   }, [cover]);
 
-  // Phones don't stack the cards, so only the sliding motion applies there.
-  const recede = !isMobile && index !== totalCards - 1;
-  const scale = useTransform(cover, [0, 1], recede ? [1, 0.95] : [1, 1]);
-  const lift = useTransform(cover, [0, 1], recede ? [0, -18] : [0, 0]);
-  const veil = useTransform(cover, [0, 1], recede ? [0, 0.45] : [0, 0]);
+  // Every card but the last recedes as the next one slides over it. This runs
+  // on phones too: only transforms are animated, so it stays smooth on cheap
+  // hardware. Visitors who ask for less motion get a plain static stack.
+  const recede = index !== totalCards - 1 && !prefersReducedMotion;
+  const scale = useTransform(cover, [0, 1], recede ? [1, 0.96] : [1, 1]);
+  const lift = useTransform(cover, [0, 1], recede ? [0, -14] : [0, 0]);
+  const veil = useTransform(cover, [0, 1], recede ? [0, 0.4] : [0, 0]);
 
   // Slow drift inside the image frames while the card is being covered.
-  const imgY = useTransform(cover, [0, 1], [-10, 10]);
-  const imgAltY = useTransform(cover, [0, 1], [8, -8]);
-  const mainY = useTransform(cover, [0, 1], [-14, 14]);
+  const imgY = useTransform(cover, [0, 1], prefersReducedMotion ? [0, 0] : [-10, 10]);
+  const imgAltY = useTransform(cover, [0, 1], prefersReducedMotion ? [0, 0] : [8, -8]);
+  const mainY = useTransform(cover, [0, 1], prefersReducedMotion ? [0, 0] : [-14, 14]);
 
   return (
     <div
       ref={cardRef}
-      className="w-full mb-6 md:mb-0 md:sticky md:top-20"
+      className="w-full sticky top-16 sm:top-20"
       style={{ zIndex: index + 10 }}
     >
       <motion.div 

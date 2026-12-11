@@ -92,7 +92,7 @@ export default function ContactPage() {
           {/* Titles */}
           <div className="relative z-10 text-center space-y-4 px-6">
             <h1 
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-normal uppercase tracking-wider leading-none"
+              className="text-fluid-hero font-normal uppercase tracking-wider"
               style={{ fontFamily: 'Space Grotesk, sans-serif' }}
             >
               <span className="text-white mr-3">CONTACT</span>
@@ -107,7 +107,7 @@ export default function ContactPage() {
         </section>
 
         {/* INFORMATION CARDS & MAP CONTAINER */}
-        <section className="max-w-7xl mx-auto px-6 pt-6 pb-12 space-y-12">
+        <section className="shell pt-6 pb-12 space-y-12">
           
           {/* CONTACT INFO CARDS GRID */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">

@@ -220,7 +220,7 @@ function GalleryContent() {
           {/* Titles */}
           <div className="relative z-10 text-center space-y-4 px-6">
             <h1 
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-normal uppercase tracking-wider leading-none"
+              className="text-fluid-hero font-normal uppercase tracking-wider"
               style={{ fontFamily: 'Space Grotesk, sans-serif' }}
             >
               <span className="text-white mr-3">OUR</span>
@@ -235,15 +235,15 @@ function GalleryContent() {
         </section>
 
         {/* FILTER BAR */}
-        <section className="max-w-7xl mx-auto px-6 pt-6 pb-2">
-          <div className="flex gap-3 overflow-x-auto pb-4 scrollbar-none snap-x snap-mandatory">
+        <section className="shell pt-6 pb-2">
+          <div className="flex flex-wrap justify-center items-center gap-2.5 sm:gap-3 pb-4">
             {categories.map((cat) => {
               const isActive = selectedCategory === cat;
               return (
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-6 py-2.5 rounded-full text-xs font-bold tracking-wider uppercase cursor-pointer snap-start transition-all duration-300 border flex-shrink-0 ${
+                  className={`px-5 sm:px-6 py-2.5 rounded-full text-xs font-bold tracking-wider uppercase cursor-pointer transition-all duration-300 border flex-shrink-0 ${
                     isActive 
                       ? 'bg-[#9E1C9E] border-transparent text-white shadow-lg shadow-purple-500/10' 
                       : 'bg-transparent border-white/10 hover:border-white/30 text-zinc-400 hover:text-white'
@@ -258,7 +258,7 @@ function GalleryContent() {
         </section>
 
         {/* MASONRY PORTFOLIO GRID */}
-        <section className="max-w-7xl mx-auto px-6 overflow-hidden">
+        <section className="shell overflow-hidden">
           <motion.div 
             layout 
             ref={gallerySliderRef}

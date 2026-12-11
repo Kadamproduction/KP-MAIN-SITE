@@ -20,6 +20,46 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Fluid page width. One system for every page: the content grows with the
+   viewport up to 1600px, and the side gutter grows with it too. This replaces
+   the old fixed 1280px column that left wide empty bands on big monitors. */
+:root {
+  --page-max: 100rem; /* 1600px */
+  --gutter: clamp(1.125rem, 4vw, 2.75rem);
+}
+
+.shell {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.gutter-x {
+  padding-inline: var(--gutter);
+}
+
+.section-y {
+  padding-block: clamp(2.5rem, 5vw, 5.5rem);
+}
+
+/* Fluid type: the headings follow the viewport smoothly instead of jumping at
+   breakpoints, so no width ever gets a cramped or oversized title. */
+.text-fluid-hero {
+  font-size: clamp(2rem, 1rem + 3.6vw, 4.5rem);
+  line-height: 1.02;
+}
+
+.text-fluid-title {
+  font-size: clamp(1.75rem, 1rem + 2.4vw, 3.5rem);
+  line-height: 1.06;
+}
+
+.text-fluid-body {
+  font-size: clamp(0.8125rem, 0.75rem + 0.25vw, 1rem);
+  line-height: 1.6;
+}
+
 /* Smooth scrolling only where it helps: desktop, and never when the visitor
    asked for reduced motion. On touch screens it made the page feel laggy. */
 @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {

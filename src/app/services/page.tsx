@@ -345,7 +345,7 @@ function ServicesContent() {
           {/* Titles */}
           <div className="relative z-10 text-center space-y-4 px-6">
             <h1 
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-normal uppercase tracking-wider leading-none"
+              className="text-fluid-hero font-normal uppercase tracking-wider"
               style={{ fontFamily: 'Space Grotesk, sans-serif' }}
             >
               <span className="text-white mr-3">OUR</span>
@@ -360,7 +360,7 @@ function ServicesContent() {
         </section>
 
         {/* SERVICES GRID SECTION */}
-        <section className="py-10 md:py-16 px-6 md:px-12 max-w-7xl mx-auto relative overflow-hidden">
+        <section className="section-y shell relative overflow-hidden">
           
           {/* Universal Autoplay Responsive Carousel */}
           <div 

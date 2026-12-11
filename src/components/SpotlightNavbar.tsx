@@ -34,7 +34,7 @@ export default function SpotlightNavbar() {
     <>
       <div 
         ref={navbarRef}
-        className="fixed top-0 left-0 right-0 h-16 md:h-20 bg-transparent border-none z-50 px-6 md:px-12 flex items-center justify-center transition-all duration-300"
+        className="fixed top-0 left-0 right-0 h-16 md:h-20 bg-transparent border-none z-50 px-[var(--gutter)] flex items-center justify-center transition-all duration-300"
       >
         {/* Center Desktop Navigation Links */}
         <nav className="hidden md:flex items-center gap-12 relative z-50">
@@ -65,7 +65,7 @@ export default function SpotlightNavbar() {
         {/* Mobile Hamburger menu */}
         <button 
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="md:hidden flex h-11 w-11 items-center justify-center rounded-xl bg-white/3 border border-white/5 text-zinc-400 hover:text-white cursor-pointer absolute right-6 z-50"
+          className="md:hidden flex h-11 w-11 items-center justify-center rounded-xl bg-white/3 border border-white/5 text-zinc-400 hover:text-white cursor-pointer absolute right-[var(--gutter)] z-50"
         >
           {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>

@@ -79,11 +79,11 @@ export default function AboutPage() {
         
         {/* SPLIT HERO SECTION */}
         <section className="relative min-h-[60vh] flex items-center overflow-hidden border-b border-white/5 bg-gradient-to-b from-purple-950/10 via-black to-black pt-20 pb-8">
-          <div className="max-w-7xl mx-auto px-6 w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <div className="shell grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 items-center">
             {/* Left Col: Titles & Heading */}
             <div className="space-y-6 text-center lg:text-left flex flex-col items-center lg:items-start">
               <h1 
-                className="text-4xl sm:text-5xl md:text-6xl font-normal uppercase tracking-wider leading-tight"
+                className="text-fluid-title font-normal uppercase tracking-wider"
                 style={{ fontFamily: 'Space Grotesk, sans-serif' }}
               >
                 <span className="text-white block mb-2">ABOUT</span>
@@ -115,7 +115,7 @@ export default function AboutPage() {
         </section>
 
         {/* STORY & TIMELINE SECTION */}
-        <section className="relative py-10 md:py-16 max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-start">
+        <section className="relative section-y shell grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-start">
           {/* Left Column: Counters & Vision */}
           <div className="relative min-w-0 space-y-8">
             <h3
@@ -206,10 +206,10 @@ export default function AboutPage() {
         </section>
 
         {/* TEAM CAROUSEL SECTION */}
-        <section className="py-14 md:py-20 max-w-7xl mx-auto px-6 border-t border-white/5">
+        <section className="section-y shell border-t border-white/5">
           <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
             <h2 
-              className="text-3xl sm:text-4xl md:text-5xl font-normal uppercase tracking-widest text-white leading-tight"
+              className="text-fluid-title font-normal uppercase tracking-widest text-white"
               style={{ fontFamily: 'Space Grotesk, sans-serif' }}
             >
               THE CREW

@@ -66,8 +66,8 @@ export default function Footer() {
   };
 
   return (
-    <footer className="relative z-20 bg-[#020202] border-t border-white/5 pt-12 md:pt-16 pb-10 px-6 md:px-12">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-8 lg:gap-10 mb-10 md:mb-12">
+    <footer className="relative z-20 bg-[#020202] border-t border-white/5 pt-12 md:pt-16 pb-10 gutter-x">
+      <div className="max-w-[var(--page-max)] mx-auto grid grid-cols-1 lg:grid-cols-4 gap-8 lg:gap-10 mb-10 md:mb-12">
         {/* Brand Description */}
         <div className="space-y-6 text-center lg:text-left">
           <Link href="/" className="flex items-center justify-center gap-3 group lg:justify-start">
@@ -192,7 +192,7 @@ export default function Footer() {
       </div>
 
       {/* Bottom Bar */}
-      <div className="max-w-7xl mx-auto pt-8 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4 text-center">
+      <div className="max-w-[var(--page-max)] mx-auto pt-8 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4 text-center">
         <p className="text-xs text-zinc-500">
           © {currentYear} Kadam Production. All rights reserved.
         </p>

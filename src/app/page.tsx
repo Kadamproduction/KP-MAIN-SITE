@@ -2,12 +2,12 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion, useMotionValueEvent, useScroll } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { 
   ArrowRight, Calendar, Sparkles, Volume2, 
   Music, Lightbulb, PartyPopper, Play, Clock, 
   Sliders, CalendarDays, Zap, Phone, Mail, MapPin, 
-  ChevronDown, Film, Building2, Radio, ChevronLeft, ChevronRight
+  ChevronDown, Film, Building2, Radio
 } from 'lucide-react';
 import FlipText from '@/components/FlipText';
 import PageLoader from '@/components/PageLoader';
@@ -15,6 +15,7 @@ import CursorFollower from '@/components/CursorFollower';
 import SpotlightNavbar from '@/components/SpotlightNavbar';
 import Footer from '@/components/Footer';
 import ProjectsSection from '@/components/ProjectsSection';
+import VibeCarousel from '@/components/VibeCarousel';
 import Image from 'next/image';
 
 import { useAuth } from '@/context/AuthContext';
@@ -313,87 +314,6 @@ export default function HomePage() {
     { title: 'UNIQUE EVENTS', image: '/images/Untitled-design-25_f2t475.png' }
   ]);
 
-  const vibrantsSliderRef = useRef<HTMLDivElement>(null);
-  const vibrantsDesktopRef = useRef<HTMLDivElement>(null);
-  const vibrantsSectionRef = useRef<HTMLDivElement>(null);
-  const [activeVibrantIdx, setActiveVibrantIdx] = useState(0);
-
-  // Desktop slider is driven by page scroll instead of a timer: the section
-  // pins for a few viewports and the card pair advances one step at a time as
-  // the visitor scrolls through it.
-  const [desktopVibrantIdx, setDesktopVibrantIdx] = useState(0);
-  const [vibrantCardStep, setVibrantCardStep] = useState(0);
-  const maxVibrantIdx = Math.max(0, vibrantsItems.length - 2);
-  const vibrantIndex = Math.min(desktopVibrantIdx, maxVibrantIdx);
-
-  const { scrollYProgress: vibrantsScrollProgress } = useScroll({
-    target: vibrantsSectionRef,
-    offset: ['start start', 'end end'],
-  });
-
-  useMotionValueEvent(vibrantsScrollProgress, 'change', (progress) => {
-    if (typeof window === 'undefined' || window.innerWidth < 768) return;
-    setDesktopVibrantIdx(Math.round(progress * maxVibrantIdx));
-  });
-
-  // Distance to move for one card: its rendered width plus the 24px gap.
-  useEffect(() => {
-    const slider = vibrantsDesktopRef.current;
-    if (!slider) return;
-    const measure = () => {
-      const card = slider.querySelector<HTMLElement>('[data-vibrant-card]');
-      setVibrantCardStep(card ? card.offsetWidth + 24 : 0);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(slider);
-    return () => observer.disconnect();
-  }, [vibrantsItems.length]);
-
-  // Arrow buttons still work: they scroll the page to the matching pin step.
-  const scrollVibrantsTo = (targetIdx: number) => {
-    const section = vibrantsSectionRef.current;
-    if (!section) return;
-    const clamped = Math.max(0, Math.min(maxVibrantIdx, targetIdx));
-    const top = section.getBoundingClientRect().top + window.scrollY;
-    const pinDistance = Math.max(0, section.offsetHeight - window.innerHeight);
-    const progress = maxVibrantIdx === 0 ? 0 : clamped / maxVibrantIdx;
-    window.scrollTo({ top: top + progress * pinDistance, behavior: 'smooth' });
-  };
-
-  const scrollVibrantsLeft = () => scrollVibrantsTo(vibrantIndex - 1);
-  const scrollVibrantsRight = () => scrollVibrantsTo(vibrantIndex + 1);
-
-  const scrollVibrantsMobile = (direction: 'left' | 'right') => {
-    if (vibrantsSliderRef.current) {
-      const slider = vibrantsSliderRef.current;
-      const slideWidth = slider.clientWidth + 16; // width + gap
-      const newIdx = direction === 'left' 
-        ? Math.max(0, activeVibrantIdx - 1)
-        : Math.min(vibrantsItems.length - 1, activeVibrantIdx + 1);
-      
-      setActiveVibrantIdx(newIdx);
-      slider.scrollTo({
-        left: slideWidth * newIdx,
-        behavior: 'smooth'
-      });
-    }
-  };
-
-  const handleVibrantsScroll = () => {
-    if (vibrantsSliderRef.current) {
-      const slider = vibrantsSliderRef.current;
-      const slideWidth = slider.clientWidth + 16;
-      const scrollLeft = slider.scrollLeft;
-      const newIdx = Math.round(scrollLeft / slideWidth);
-      if (newIdx !== activeVibrantIdx && newIdx >= 0 && newIdx < vibrantsItems.length) {
-        setActiveVibrantIdx(newIdx);
-      }
-    }
-  };
-
-
-
   // Autoplay slider interval for Stages Section
   useEffect(() => {
     if (!isReady) return;
@@ -495,31 +415,8 @@ export default function HomePage() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/75" />
           </div>
 
-          {/* Task 4: Social Icons stacked vertically on absolute LEFT side of hero section */}
-          <div className="hidden lg:flex absolute left-5 top-1/2 -translate-y-1/2 flex-col gap-3 z-30">
-            {[
-              { name: 'Instagram', icon: InstagramIcon, href: 'https://www.instagram.com/kadamproduction/' },
-              { name: 'WhatsApp', icon: WhatsAppIcon, href: whatsappUrl },
-              { name: 'Email', icon: Mail, href: `mailto:${siteSettings.email}?body=Hi%20kadam%20Production%20` }
-            ].map((social) => {
-              const Icon = social.icon;
-              return (
-                <a 
-                  key={social.name}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={social.name}
-                  className="flex h-11 w-11 items-center justify-center rounded-full text-zinc-400 hover:text-white transition-colors cursor-pointer"
-                >
-                  <Icon className="w-5 h-5" />
-                </a>
-              );
-            })}
-          </div>
-
           {/* Layer 3: Split Hero Content (Text Left, Lottie Right) */}
-          <div className="relative z-10 max-w-7xl mx-auto w-full px-6 md:px-12 grid grid-cols-1 md:grid-cols-12 gap-1 md:gap-12 items-center pt-2 md:pt-0">
+          <div className="relative z-10 shell grid grid-cols-1 md:grid-cols-12 gap-1 md:gap-8 lg:gap-12 items-center pt-2 md:pt-0">
             
             {/* Right Side: Circular metallic logo Lottie player (First on mobile via order class) */}
             <div className="md:col-span-5 order-first md:order-last flex items-center justify-center relative aspect-square hero-logo mx-auto">
@@ -531,13 +428,13 @@ export default function HomePage() {
               {/* Extra spacing in between Gloock font headings */}
               <h1 className="sr-only">Kadam Production — DJ, sound and light production for weddings, festivals and concerts in Surat</h1>
               <div className="space-y-4">
-                <h2 className="text-3xl xs:text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-normal tracking-wider text-white uppercase leading-none" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+                <h2 className="text-fluid-hero font-normal tracking-wider text-white uppercase" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
                   CREATING
                 </h2>
-                <h2 className="text-3xl xs:text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-normal tracking-wider text-white uppercase leading-none" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+                <h2 className="text-fluid-hero font-normal tracking-wider text-white uppercase" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
                   ATMOSPHERE
                 </h2>
-                <h2 className="text-2xl xs:text-3xl sm:text-4xl lg:text-6xl xl:text-7xl font-normal tracking-wider text-white uppercase leading-none" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+                <h2 className="text-fluid-hero font-normal tracking-wider text-white uppercase" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
                   NOT JUST AN EVENT
                 </h2>
               </div>
@@ -564,6 +461,30 @@ export default function HomePage() {
                 >
                   VIEW GALLERY
                 </button>
+              </div>
+
+              {/* Social links live in the flow, so they can never sit on top of
+                  the hero copy at any width. */}
+              <div className="flex items-center justify-center md:justify-start gap-2 pt-1">
+                {[
+                  { name: 'Instagram', icon: InstagramIcon, href: 'https://www.instagram.com/kadamproduction/' },
+                  { name: 'WhatsApp', icon: WhatsAppIcon, href: whatsappUrl },
+                  { name: 'Email', icon: Mail, href: `mailto:${siteSettings.email}?body=Hi%20kadam%20Production%20` }
+                ].map((social) => {
+                  const Icon = social.icon;
+                  return (
+                    <a
+                      key={social.name}
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={social.name}
+                      className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/5 text-zinc-300 hover:text-white hover:border-white/30 transition-colors cursor-pointer"
+                    >
+                      <Icon className="w-5 h-5" />
+                    </a>
+                  );
+                })}
               </div>
             </div>
 
@@ -602,18 +523,18 @@ export default function HomePage() {
         </section>
 
         {/* Visual Section Divider */}
-        <div className="w-full max-w-7xl mx-auto px-6 relative z-30">
+        <div className="shell relative z-30">
           <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-purple-500/90 to-transparent" />
         </div>
 
         {/* 1.4 INTERACTIVE VIDEO GRID & CAROUSEL SECTION */}
-        <section className="relative pt-10 pb-10 md:py-16 xl:py-20 px-6 md:px-12 bg-black overflow-hidden flex flex-col items-center border-t border-white/5">
+        <section className="relative section-y gutter-x bg-black overflow-hidden flex flex-col items-center border-t border-white/5">
           {/* Ambient Glow */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-purple-550/5 rounded-full blur-[120px] pointer-events-none" />
           
           <div className="text-center max-w-4xl space-y-3 mb-10 md:mb-12">
             <h2 
-              className="text-2xl sm:text-4xl md:text-5xl font-normal uppercase tracking-widest leading-normal"
+              className="text-fluid-title font-normal uppercase tracking-widest"
               style={{ fontFamily: 'Space Grotesk, sans-serif' }}
             >
               <span className="text-white mr-3">OUR STAGES IN</span>
@@ -743,21 +664,19 @@ export default function HomePage() {
         </section>
 
         {/* 1.5 OUR VIBRANTS SECTION (Task 3 Carousel Slider) */}
-        <div ref={vibrantsSectionRef} className="relative md:h-[280vh] bg-[#030303]">
-        <section className="relative md:sticky md:top-0 md:min-h-screen md:flex md:flex-col md:justify-center pt-12 pb-14 md:py-16 xl:py-20 px-6 md:px-12 bg-[#030303] overflow-hidden border-t border-white/5">
-          <div className="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <section className="relative section-y bg-[#030303] border-t border-white/5">
+          <div className="shell">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             
             {/* Left Column: Headings & Slide Controls */}
             <div className="lg:col-span-5 flex flex-col justify-between lg:h-full lg:py-6 space-y-4 lg:space-y-8 pb-4 lg:pb-0">
               <div className="space-y-4">
-                <h2 
-                  className="text-4xl md:text-6xl font-normal uppercase tracking-wider leading-tight"
+                <h2
+                  className="text-fluid-title font-normal uppercase tracking-wider"
                   style={{ fontFamily: 'Space Grotesk, sans-serif' }}
                 >
-                  <span className="text-white block mb-2">CHOOSE</span>
-                  <span className="text-white hero-heading block">
-                    OUR VIBE
-                  </span>
+                  <span className="text-white block mb-1">CHOOSE</span>
+                  <span className="text-white hero-heading block">OUR VIBE</span>
                 </h2>
                 {/* White subtitle under heading */}
                 <p className="text-sm md:text-base text-zinc-300 tracking-wide font-normal max-w-sm pt-2 leading-relaxed">
@@ -765,109 +684,14 @@ export default function HomePage() {
                 </p>
               </div>
 
-              {/* Slider Navigation circular arrow buttons (Desktop only) */}
-              <div className="hidden md:flex gap-4">
-                <button 
-                  onClick={scrollVibrantsLeft}
-                  className="w-12 h-12 rounded-full bg-black border border-white/10 hover:border-purple-550/40 flex items-center justify-center text-white hover:bg-purple-500/10 transition-all cursor-pointer shadow-lg"
-                >
-                  <ChevronLeft className="w-5 h-5" />
-                </button>
-                <button 
-                  onClick={scrollVibrantsRight}
-                  className="w-12 h-12 rounded-full bg-black border border-white/10 hover:border-pink-555/40 flex items-center justify-center text-white hover:bg-pink-500/10 transition-all cursor-pointer shadow-lg"
-                >
-                  <ChevronRight className="w-5 h-5" />
-                </button>
-              </div>
             </div>
 
-            {/* Right Column: Sliding image cards & Description block */}
-            <div className="lg:col-span-7 space-y-8">
-              
-              {/* Mobile Card Carousel (Swipeable, snapping) */}
-              <div className="md:hidden w-full relative">
-                <div 
-                  ref={vibrantsSliderRef}
-                  onScroll={handleVibrantsScroll}
-                  className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] w-full max-w-[280px] sm:max-w-[320px] mx-auto"
-                >
-                  {vibrantsItems.map((item) => (
-                    <div 
-                      key={item.title}
-                      className="min-w-full snap-center rounded-3xl overflow-hidden relative border border-white/5 bg-zinc-950/40 shadow-lg group"
-                    >
-                      <div className="relative w-full aspect-[3/4]">
-                        <Image 
-                          src={item.image} 
-                          alt={item.title} 
-                          fill
-                          sizes="(max-width: 640px) 100vw, 320px"
-                          className="object-cover filter brightness-[0.85]"
-                        />
-                      </div>
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-                      <span 
-                        className="absolute bottom-6 left-6 text-white font-normal tracking-widest text-sm uppercase" 
-                        style={{ fontFamily: 'Space Grotesk, sans-serif' }}
-                      >
-                        {item.title}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Mobile Slider Controls (Shifted under the card, using mobile scroll helper) */}
-              <div className="flex md:hidden justify-center gap-6 mt-4">
-                <button 
-                  onClick={() => scrollVibrantsMobile('left')}
-                  className="w-12 h-12 rounded-full bg-black border border-white/10 flex items-center justify-center text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer shadow-lg"
-                >
-                  <ChevronLeft className="w-5 h-5" />
-                </button>
-                <button 
-                  onClick={() => scrollVibrantsMobile('right')}
-                  className="w-12 h-12 rounded-full bg-black border border-white/10 flex items-center justify-center text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer shadow-lg"
-                >
-                  <ChevronRight className="w-5 h-5" />
-                </button>
-              </div>
-
-              {/* Desktop Slider: pinned and scroll driven, advances one card per step */}
-              <div ref={vibrantsDesktopRef} className="hidden md:block overflow-hidden pb-6">
-                <motion.div
-                  className="flex gap-6"
-                  animate={{ x: -vibrantIndex * vibrantCardStep }}
-                  transition={{ type: 'tween', ease: [0.22, 1, 0.36, 1], duration: 0.45 }}
-                >
-                  {vibrantsItems.map((item) => (
-                    <div
-                      key={item.title}
-                      data-vibrant-card
-                      className="w-[calc(50%-12px)] aspect-[3/4] flex-shrink-0 rounded-3xl overflow-hidden relative border border-white/5 bg-zinc-950/40 shadow-lg group transition-all duration-500 hover:border-purple-500/20"
-                    >
-                      <Image 
-                        src={item.image} 
-                        alt={item.title} 
-                        fill
-                        sizes="(max-width: 768px) 50vw, 320px"
-                        className="object-cover filter brightness-[0.85]"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-                      <span 
-                        className="absolute bottom-6 left-6 text-white font-normal tracking-widest text-sm uppercase" 
-                        style={{ fontFamily: 'Space Grotesk, sans-serif' }}
-                      >
-                        {item.title}
-                      </span>
-                    </div>
-                  ))}
-                </motion.div>
-              </div>
+            {/* Right Column: auto-advancing category carousel */}
+            <div className="lg:col-span-7 min-w-0">
+              <VibeCarousel items={vibrantsItems} />
 
               {/* Description block aligned under the starting edge of the carousel */}
-              <div className="flex justify-start pl-1">
+              <div className="flex justify-start pl-1 pt-6">
                 <p className="text-xs md:text-sm text-zinc-400 font-semibold leading-relaxed max-w-md text-left">
                   Music isn&apos;t just played—it&apos;s experienced. We organize events that blend powerful sound, smooth transitions, and crowd-reading skills to create an electric atmosphere from start to finish.
                 </p>
@@ -875,14 +699,14 @@ export default function HomePage() {
             </div>
 
           </div>
+          </div>
         </section>
-        </div>
 
         {/* Task 2: Sticky stacking Projects section */}
         <ProjectsSection />
 
         {/* 1.7 CALL TO ACTION (CTA) SECTION */}
-        <section className="z-30 relative -mt-16 pt-4 pb-14 md:py-10 xl:py-12 px-6 md:px-12 bg-[#0C0C0C] md:-mt-12 overflow-hidden flex flex-col items-center justify-center text-center">
+        <section className="z-30 relative -mt-16 pt-4 pb-14 md:py-10 xl:py-12 gutter-x bg-[#0C0C0C] md:-mt-12 overflow-hidden flex flex-col items-center justify-center text-center">
           {/* Ambient colorful backdrop glows */}
           <div className="absolute top-0 left-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-[120px] pointer-events-none hidden md:block" />
           <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-pink-500/10 rounded-full blur-[120px] pointer-events-none hidden md:block" />
