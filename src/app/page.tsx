@@ -21,6 +21,7 @@ import Image from 'next/image';
 import { useAuth } from '@/context/AuthContext';
 import LazyVideo from '@/components/LazyVideo';
 import LottiePlayer from '@/components/LottiePlayer';
+import StageVideo from '@/components/StageVideo';
 
 const R2_BASE = 'https://assets.kadamproduction.in';
 
@@ -163,66 +164,6 @@ const cylinderStats = [
     color: '#EC4899'
   }
 ];
-
-interface StageVideoProps {
-  src: string;
-  isActive: boolean;
-  id?: string;
-  className?: string;
-}
-
-function StageVideo({ src, isActive, id, className }: StageVideoProps) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    let visible = false;
-
-    const sync = () => {
-      if (!isActive || !visible) {
-        video.pause();
-        return;
-      }
-      const playPromise = video.play();
-      if (playPromise !== undefined) {
-        playPromise.catch((err) => {
-          console.warn('Playback deferred/blocked:', err);
-        });
-      }
-    };
-
-    // The gallery holds a dozen clips (desktop grid + mobile carousel, both in
-    // the DOM). Playing them all on mount pulled ~2.5 MB of video before the
-    // user ever scrolled here. Only start a clip when it is near the viewport.
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting;
-        sync();
-      },
-      { rootMargin: '300px 0px' }
-    );
-    observer.observe(video);
-
-    return () => {
-      observer.disconnect();
-      video.pause();
-    };
-  }, [isActive, src]);
-
-  return (
-    <video
-      ref={videoRef}
-      id={id}
-      src={src}
-      muted
-      playsInline
-      loop
-      preload="none"
-      className={className}
-    />
-  );
-}
 
 export default function HomePage() {
   const router = useRouter();
@@ -546,17 +487,18 @@ export default function HomePage() {
           </div>
 
           {/* Universal Grid (Desktop View: 3-columns) */}
-          <div className="hidden md:grid grid-cols-3 gap-6 max-w-6xl mx-auto w-full relative z-20">
+          <div className="hidden md:grid grid-cols-3 gap-[clamp(1rem,1.6vw,2rem)] max-w-[calc(var(--page-max)-2*var(--gutter))] mx-auto w-full relative z-20">
             {cylinderStats.map((stat, idx) => (
               <div 
                 key={idx}
-                className="relative w-full max-w-[340px] md:max-w-none mx-auto rounded-[2.5rem] overflow-hidden border border-white/10 bg-black p-4 flex flex-col hover:border-purple-550/30 hover:shadow-[0_0_35px_rgba(139,92,246,0.15)] transition-all duration-500 shadow-2xl"
+                className="relative w-full rounded-[2.5rem] overflow-hidden border border-white/10 bg-black p-4 flex flex-col hover:border-purple-550/30 hover:shadow-[0_0_35px_rgba(139,92,246,0.15)] transition-all duration-500 shadow-2xl"
               >
                 {/* Tall Video component with static mounting configuration to avoid autoplay block */}
                 {videoSources[idx] ? (
                   <StageVideo
                     src={videoSources[idx]}
                     isActive={true}
+                    label={`${stat.number} ${stat.label}`}
                     className="w-full aspect-[9/16] object-cover rounded-[1.8rem] md:rounded-[2.2rem]"
                   />
                 ) : (
@@ -591,7 +533,7 @@ export default function HomePage() {
           </div>
 
           {/* Mobile/Tablet View (Horizontal auto-scrolling swipeable carousel) */}
-          <div className="block md:hidden w-full relative z-20">
+          <div className="block md:hidden w-full max-w-[calc(var(--page-max)-2*var(--gutter))] mx-auto relative z-20">
             <div 
               ref={stagesSliderRef}
               onScroll={handleStagesScroll}
@@ -613,6 +555,7 @@ export default function HomePage() {
                         id={`stage-video-${idx}`}
                         src={videoSources[idx]}
                         isActive={isActive}
+                        label={`${stat.number} ${stat.label}`}
                         className="w-full aspect-[9/16] object-cover rounded-[1.8rem]"
                       />
                     ) : (
