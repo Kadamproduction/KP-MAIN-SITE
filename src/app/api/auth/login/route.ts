@@ -12,6 +12,11 @@ const loginAttempts = new Map<string, { count: number; resetAt: number }>();
 
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
+  if (loginAttempts.size > 5000) {
+    for (const [key, entry] of loginAttempts) {
+      if (now > entry.resetAt) loginAttempts.delete(key);
+    }
+  }
   const entry = loginAttempts.get(ip);
   if (!entry || now > entry.resetAt) {
     loginAttempts.set(ip, { count: 1, resetAt: now + LOGIN_WINDOW_MS });
@@ -21,104 +26,96 @@ function isRateLimited(ip: string): boolean {
   return entry.count > LOGIN_MAX_ATTEMPTS;
 }
 
-function sanitizeInput(val: string, type?: 'email' | 'password'): string {
-  if (!val) return '';
-  let clean = val
-    .replace(/[\u200B-\u200D\uFEFF\u200E\u200F\u202A-\u202E]/g, '') // remove zero-width & RTL/LTR control characters
-    .replace(/[\r\n\t]/g, '') // remove carriage returns, newlines, tabs
-    .trim();
-
-  // Strip prefixes like "username : ", "password : "
-  if (type === 'email') {
-    clean = clean.replace(/^(username|email|user)\s*:\s*/i, '');
-  } else if (type === 'password') {
-    clean = clean.replace(/^(password|pass)\s*:\s*/i, '');
-  }
-
-  clean = clean.trim();
-
-  // Strip leading and trailing double/single quotes if present
-  if ((clean.startsWith('"') && clean.endsWith('"')) || (clean.startsWith("'") && clean.endsWith("'"))) {
-    clean = clean.slice(1, -1);
-  }
-
-  // Strip any remaining wide unicode spaces or mathematical spaces from beginning/end
-  return clean.replace(/^[\s\u00A0\u2000-\u200F\u2028\u2029\u202F\u205F\u3000\uFEFF]+|[\s\u00A0\u2000-\u200F\u2028\u2029\u202F\u205F\u3000\uFEFF]+$/g, '');
+// Usernames are normalized, but passwords are always compared exactly as the
+// admin typed them. Stripping quotes/whitespace silently changed credentials.
+function normalizeUsername(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  return value
+    .replace(/[\u200B-\u200D\uFEFF\u200E\u200F\u202A-\u202E]/g, '')
+    .trim()
+    .toLowerCase()
+    .slice(0, 254);
 }
 
-// Simple delay helper to align response times
-const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+function noStore(body: Record<string, unknown>, status = 200): NextResponse {
+  return NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+}
+
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function POST(request: Request) {
   const startTime = Date.now();
   try {
-    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+    const ip =
+      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+      request.headers.get('x-real-ip') ||
+      'unknown';
+
     if (isRateLimited(ip)) {
-      return NextResponse.json(
-        { error: 'Too many attempts. Please wait a few minutes and try again.' },
-        { status: 429, headers: { 'Cache-Control': 'no-store' } }
-      );
+      return noStore({ error: 'Too many attempts. Please wait a few minutes and try again.' }, 429);
     }
 
-    const body = await request.json();
-    const email = typeof body.email === 'string' ? sanitizeInput(body.email, 'email') : '';
-    const password = typeof body.password === 'string' ? sanitizeInput(body.password, 'password') : '';
+    const body = await request.json().catch(() => ({}));
+    const email = normalizeUsername(body.email);
+    const password = typeof body.password === 'string' ? body.password : '';
 
     if (!email || !password) {
-      return NextResponse.json({ error: 'Email and password are required.' }, { status: 400 });
+      return noStore({ error: 'Email and password are required.' }, 400);
     }
 
     const credentials = await vercelDb.getCredentials();
 
-    // Check account lockout
-    const now = Date.now();
-    const lockoutUntil = credentials.otpExpiry || 0; // reuse otpExpiry slot or general state for lockout
-    
-    // We check if lockout is active (if lockoutUntil is defined and in the future)
-    // To represent lockout, we check if resetCount is >= 5 AND resetPeriodStart is set to lockout end time
-    const failedAttempts = credentials.resetCount || 0;
-    const isLocked = credentials.resetPeriodStart && now < credentials.resetPeriodStart;
-
-    if (isLocked) {
-      const remainingMinutes = Math.ceil((credentials.resetPeriodStart! - now) / 60000);
-      return NextResponse.json({ 
-        error: `Too many failed login attempts. Account is locked. Please try again in ${remainingMinutes} minutes.` 
-      }, { status: 403 });
+    let settingsEmail = '';
+    let settingsFromEmail = '';
+    try {
+      const settings = await vercelDb.getSettings();
+      settingsEmail = normalizeUsername(settings.email);
+      settingsFromEmail = normalizeUsername(settings.from_email);
+    } catch {
+      // Username login still works when the private settings read fails.
     }
 
-    // Match username OR default email, and password
-    const cleanDbUsername = typeof credentials.username === 'string' ? sanitizeInput(credentials.username, 'email') : 'admin';
-    const cleanDbPasswordHash = typeof credentials.passwordHash === 'string' ? sanitizeInput(credentials.passwordHash, 'password') : '';
+    const now = Date.now();
+    if (credentials.resetPeriodStart && now >= credentials.resetPeriodStart) {
+      credentials.resetCount = 0;
+      credentials.resetPeriodStart = null;
+    }
 
-    const isUserMatch = email === cleanDbUsername || email === 'kadamproductionweb@gmail.com' || email === 'admin';
-    
-    // We use timing safe scrypt verification
-    const isPassMatch = isUserMatch ? verifyPassword(password, cleanDbPasswordHash) : false;
+    if (credentials.resetPeriodStart && now < credentials.resetPeriodStart) {
+      const remainingMinutes = Math.max(1, Math.ceil((credentials.resetPeriodStart - now) / 60000));
+      return noStore(
+        { error: `Too many failed login attempts. Account is locked. Please try again in ${remainingMinutes} minutes.` },
+        403
+      );
+    }
+
+    const storedUsername = normalizeUsername(credentials.username);
+    const isUserMatch =
+      Boolean(email) &&
+      (email === storedUsername || email === settingsEmail || email === settingsFromEmail);
+
+    const isPassMatch = isUserMatch
+      ? verifyPassword(password, credentials.passwordHash)
+      : false;
 
     if (isUserMatch && isPassMatch) {
-      // Clear failed attempts on successful login
       credentials.resetCount = 0;
       credentials.resetPeriodStart = null;
       await vercelDb.setCredentials(credentials);
 
-      // Signed, expiring session token (verified by middleware and admin APIs).
-      const token = await signAdminToken(cleanDbUsername || 'admin');
+      const token = await signAdminToken(storedUsername || 'admin');
 
-      // Ensure timing consistency
       const elapsed = Date.now() - startTime;
-      if (elapsed < 300) {
-        await delay(300 - elapsed);
-      }
+      if (elapsed < 300) await delay(300 - elapsed);
 
       loginAttempts.delete(ip);
 
-      const response = NextResponse.json({ 
-        success: true, 
-        token, 
-        user: { 
-          id: 'admin-id-1', 
-          email: 'kadamproductionweb@gmail.com' 
-        } 
+      const response = noStore({
+        success: true,
+        user: {
+          id: 'admin-id-1',
+          email: settingsFromEmail || settingsEmail || storedUsername,
+        },
       });
       response.cookies.set({
         name: ADMIN_COOKIE,
@@ -127,37 +124,25 @@ export async function POST(request: Request) {
         maxAge: Math.floor(ADMIN_TTL_MS / 1000),
         sameSite: 'strict',
         secure: config.isProduction,
-        // The console sends this token in API bodies; it must not be readable
-        // by third-party scripts, but the admin app itself needs it.
-        httpOnly: false,
+        httpOnly: true,
       });
-      response.headers.set('Cache-Control', 'no-store');
       return response;
     }
 
-    // Increment failed login attempts
-    const newFailedAttempts = failedAttempts + 1;
-    credentials.resetCount = newFailedAttempts;
-
-    if (newFailedAttempts >= 5) {
-      // Lock account for 15 minutes
+    const failedAttempts = (credentials.resetCount || 0) + 1;
+    credentials.resetCount = failedAttempts;
+    if (failedAttempts >= 5) {
       credentials.resetPeriodStart = Date.now() + 15 * 60 * 1000;
     }
     await vercelDb.setCredentials(credentials);
 
-    // Timing consistency for failed attempts
     const elapsed = Date.now() - startTime;
-    if (elapsed < 300) {
-      await delay(300 - elapsed);
-    }
+    if (elapsed < 300) await delay(300 - elapsed);
 
-    return NextResponse.json({ error: 'Invalid login credentials.' }, { status: 401 });
+    return noStore({ error: 'Invalid login credentials.' }, 401);
   } catch (err) {
-    console.error('[auth/login] unexpected error');
-    return NextResponse.json(
-      { error: 'Login service is unavailable. Please try again.' },
-      { status: 500, headers: { 'Cache-Control': 'no-store' } }
-    );
+    console.error('[auth/login] unexpected error', err instanceof Error ? err.name : 'unknown');
+    return noStore({ error: 'Login service is unavailable. Please try again.' }, 500);
   }
 }
 

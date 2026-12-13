@@ -41,6 +41,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://www.kadamproduction.in'),
   title: 'Kadam Production | Premium DJ & Event Services',
   description: 'Creating unforgettable atmospheres with premium DJ performances, sound systems, and lighting for weddings, festivals, and corporate events.',
   keywords: ['DJ services', 'event management', 'wedding DJ', 'sound system', 'lighting design', 'Gujarat events'],
@@ -60,6 +61,8 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Kadam Production | Premium Event Services',
     description: '1000+ events completed. Professional DJ, sound, and lighting services.',
+    url: '/',
+    siteName: 'Kadam Production',
     images: ['/og-image.jpg'],
     type: 'website',
   },
@@ -71,6 +74,7 @@ export const metadata: Metadata = {
 };
 
 import { AuthProvider } from '@/context/AuthContext';
+import CookieConsent from '@/components/legal/CookieConsent';
 
 export default function RootLayout({
   children,
@@ -88,6 +92,7 @@ export default function RootLayout({
       <body className="min-h-full bg-black text-white flex flex-col font-space-grotesk select-none overflow-x-hidden">
         <AuthProvider>
           {children}
+          <CookieConsent />
         </AuthProvider>
       </body>
     </html>

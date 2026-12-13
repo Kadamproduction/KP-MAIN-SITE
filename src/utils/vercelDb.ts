@@ -1,6 +1,7 @@
 import { GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import { s3 } from './s3';
 import { config } from '@/lib/config';
+import { decryptSecret, encryptSecret, isEncrypted } from './secretBox';
 
 export interface SiteSettings {
   email: string;
@@ -48,10 +49,10 @@ export interface AdminCredentials {
   resetTokenExpiry?: number | null;
   otpCode?: string | null;
   otpExpiry?: number | null;
+  otpAttempts?: number;
+  lastOtpSentAt?: number | null;
   resetCount?: number;
-  recoveryKey?: string;
   resetPeriodStart?: number | null;
-  recoveryKeys?: string[];
 }
 
 const DEFAULT_SETTINGS: SiteSettings = {
@@ -63,13 +64,13 @@ const DEFAULT_SETTINGS: SiteSettings = {
 
 const DEFAULT_CREDENTIALS: AdminCredentials = {
   username: 'admin',
-  passwordHash: 'TemporaryPassword123!',
+  // Never ship a default password. A fresh database must be bootstrapped via
+  // ADMIN_INITIAL_PASSWORD_HASH or the emailed one-time reset flow.
+  passwordHash: config.admin.initialPasswordHash || '',
   resetToken: null,
   resetTokenExpiry: null,
   resetCount: 0,
-  recoveryKey: 'KP-777-RESET',
-  resetPeriodStart: null,
-  recoveryKeys: ['KP-777-RESET', 'KP-KADAM-RECOVER-99', 'KP-SECURE-ADMIN-77']
+  resetPeriodStart: null
 };
 
 const DEFAULT_IMAGES: DBImage[] = [
@@ -210,7 +211,106 @@ const DEFAULT_ABOUT: DBAbout = {
   ]
 };
 
-// Helper to read database.json from R2
+const ENCRYPTED_CREDENTIAL_FIELDS = ['username', 'passwordHash', 'otpCode', 'resetToken'] as const;
+const ENCRYPTED_SETTING_FIELDS = ['smtp_user', 'smtp_pass'] as const;
+
+/** Remove legacy fields that must never be trusted again. */
+function stripLegacySecrets(db: any): void {
+  const credentials = db?.credentials;
+  if (credentials && typeof credentials === 'object') {
+    delete credentials.recoveryKey;
+    delete credentials.recoveryKeys;
+  }
+}
+
+/** Returns the in-memory representation, with encrypted values decrypted. */
+function decryptDb(raw: any): any {
+  const db = raw && typeof raw === 'object' ? raw : {};
+  stripLegacySecrets(db);
+
+  const credentials = db.credentials;
+  if (credentials && typeof credentials === 'object') {
+    for (const field of ENCRYPTED_CREDENTIAL_FIELDS) {
+      credentials[field] = decryptSecret(credentials[field]);
+    }
+    // A plaintext legacy password is not accepted; force a reset instead.
+    if (typeof credentials.passwordHash === 'string' && credentials.passwordHash && !credentials.passwordHash.includes(':')) {
+      credentials.passwordHash = '';
+    }
+  }
+
+  const settings = db.settings;
+  if (settings && typeof settings === 'object') {
+    for (const field of ENCRYPTED_SETTING_FIELDS) {
+      settings[field] = decryptSecret(settings[field]);
+    }
+  }
+
+  return db;
+}
+
+/** True when the stored file still contains plaintext or legacy secrets. */
+function needsEncryption(raw: any): boolean {
+  const credentials = raw?.credentials;
+  if (!credentials || typeof credentials !== 'object') return false;
+  if ('recoveryKey' in credentials || 'recoveryKeys' in credentials) return true;
+
+  for (const field of ENCRYPTED_CREDENTIAL_FIELDS) {
+    const value = credentials[field];
+    if (typeof value === 'string' && value.length > 0 && !isEncrypted(value)) return true;
+  }
+
+  const settings = raw?.settings;
+  if (settings && typeof settings === 'object') {
+    for (const field of ENCRYPTED_SETTING_FIELDS) {
+      const value = settings[field];
+      if (typeof value === 'string' && value.length > 0 && !isEncrypted(value)) return true;
+    }
+  }
+  return false;
+}
+
+/** Returns the storage representation, with sensitive values encrypted. */
+function encryptDb(data: any): any {
+  const db = JSON.parse(JSON.stringify(data || {}));
+  stripLegacySecrets(db);
+
+  const credentials = db.credentials;
+  if (credentials && typeof credentials === 'object') {
+    for (const field of ENCRYPTED_CREDENTIAL_FIELDS) {
+      credentials[field] = encryptSecret(credentials[field]);
+    }
+  }
+
+  const settings = db.settings;
+  if (settings && typeof settings === 'object') {
+    for (const field of ENCRYPTED_SETTING_FIELDS) {
+      settings[field] = encryptSecret(settings[field]);
+    }
+  }
+
+  return db;
+}
+
+function isMissingObject(err: any): boolean {
+  return err?.name === 'NoSuchKey' || err?.code === 'NoSuchKey' || err?.$metadata?.httpStatusCode === 404;
+}
+
+function seedDefaults(db: any): boolean {
+  let updated = false;
+  if (!db.settings) { db.settings = { ...DEFAULT_SETTINGS }; updated = true; }
+  if (!db.credentials) { db.credentials = { ...DEFAULT_CREDENTIALS }; updated = true; }
+  if (!db.images || db.images.length === 0) { db.images = DEFAULT_IMAGES; updated = true; }
+  if (!db.videos || db.videos.length === 0) { db.videos = DEFAULT_VIDEOS; updated = true; }
+  if (!db.services || db.services.length === 0) { db.services = DEFAULT_SERVICES; updated = true; }
+  if (!db.vibrants || db.vibrants.length === 0) { db.vibrants = DEFAULT_VIBRANTS; updated = true; }
+  if (!db.signatures || db.signatures.length === 0) { db.signatures = DEFAULT_SIGNATURES; updated = true; }
+  if (!db.about) { db.about = DEFAULT_ABOUT; updated = true; }
+  return updated;
+}
+
+// Helper to read database.json from R2. A failed read is fail-closed: callers
+// must not fall back to default credentials or overwrite the live database.
 async function getFullDb(): Promise<any> {
   try {
     const command = new GetObjectCommand({
@@ -219,60 +319,88 @@ async function getFullDb(): Promise<any> {
     });
     const response = await s3.send(command);
     const dataStr = await response.Body?.transformToString();
-    const db = dataStr ? JSON.parse(dataStr) : {};
+    const raw = dataStr ? JSON.parse(dataStr) : {};
+    // Check the stored form before decryptDb mutates it.
+    const migrated = needsEncryption(raw);
+    const db = decryptDb(raw);
+    const updated = seedDefaults(db);
 
-    // Seed defaults dynamically if empty/missing
-    let updated = false;
-    if (!db.settings) { db.settings = DEFAULT_SETTINGS; updated = true; }
-    if (!db.credentials) { db.credentials = DEFAULT_CREDENTIALS; updated = true; }
-    if (!db.images || db.images.length === 0) { db.images = DEFAULT_IMAGES; updated = true; }
-    if (!db.videos || db.videos.length === 0) { db.videos = DEFAULT_VIDEOS; updated = true; }
-    if (!db.services || db.services.length === 0) { db.services = DEFAULT_SERVICES; updated = true; }
-    if (!db.vibrants || db.vibrants.length === 0) { db.vibrants = DEFAULT_VIBRANTS; updated = true; }
-    if (!db.signatures || db.signatures.length === 0) { db.signatures = DEFAULT_SIGNATURES; updated = true; }
-    if (!db.about) { db.about = DEFAULT_ABOUT; updated = true; }
-
-    if (updated) {
+    if (updated || migrated) {
       await saveFullDb(db);
     }
 
     return db;
   } catch (err: any) {
-    if (err.name === 'NoSuchKey' || err.code === 'NoSuchKey' || err.$metadata?.httpStatusCode === 404) {
-      const db = {
-        settings: DEFAULT_SETTINGS,
-        images: DEFAULT_IMAGES,
-        videos: DEFAULT_VIDEOS,
-        services: DEFAULT_SERVICES,
-        vibrants: DEFAULT_VIBRANTS,
-        signatures: DEFAULT_SIGNATURES,
-        about: DEFAULT_ABOUT,
-        credentials: DEFAULT_CREDENTIALS
-      };
+    if (isMissingObject(err)) {
+      const db = { credentials: { ...DEFAULT_CREDENTIALS } };
+      seedDefaults(db);
       await saveFullDb(db);
       return db;
     }
-    console.error('R2 read database error:', err);
-    return {};
+    console.error('R2 read database error:', err?.name || 'unknown');
+    throw new Error('Database is temporarily unavailable');
   }
 }
 
-// Helper to write database.json back to R2
+// Helper to write database.json back to R2. Errors are propagated so an
+// admin save is never reported as successful when the write failed.
 async function saveFullDb(data: any): Promise<void> {
-  try {
-    const command = new PutObjectCommand({
-      Bucket: config.r2.bucket,
-      Key: 'database.json',
-      Body: JSON.stringify(data, null, 2),
-      ContentType: 'application/json',
-    });
-    await s3.send(command);
-  } catch (err) {
-    console.error('R2 save database error:', err);
-  }
+  const command = new PutObjectCommand({
+    Bucket: config.r2.bucket,
+    Key: 'database.json',
+    Body: JSON.stringify(encryptDb(data), null, 2),
+    ContentType: 'application/json',
+    CacheControl: 'no-store, max-age=0',
+  });
+  await s3.send(command);
+}
+
+function publicSettings(settings: SiteSettings): Pick<SiteSettings, 'email' | 'phone_1' | 'phone_2' | 'address'> {
+  return {
+    email: settings.email,
+    phone_1: settings.phone_1,
+    phone_2: settings.phone_2,
+    address: settings.address,
+  };
+}
+
+function sortByOrder<T extends { order_index?: number }>(items: T[]): T[] {
+  return [...items].sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0));
 }
 
 export const vercelDb = {
+  /** One R2 read for the public site, with sensitive settings removed. */
+  async getPublicData() {
+    const db = await getFullDb();
+    return {
+      settings: publicSettings(db.settings || DEFAULT_SETTINGS),
+      images: sortByOrder(db.images || DEFAULT_IMAGES),
+      videos: sortByOrder(db.videos || DEFAULT_VIDEOS),
+      services: db.services || DEFAULT_SERVICES,
+      vibrants: sortByOrder(db.vibrants || DEFAULT_VIBRANTS),
+      signatures: db.signatures || DEFAULT_SIGNATURES,
+      about: db.about || DEFAULT_ABOUT,
+    };
+  },
+
+  /** Authenticated admin payload; secrets are masked before leaving the server. */
+  async getAdminData() {
+    const db = await getFullDb();
+    const settings: SiteSettings = db.settings || DEFAULT_SETTINGS;
+    return {
+      settings: {
+        ...settings,
+        smtp_pass: settings.smtp_pass ? '********' : '',
+      },
+      images: sortByOrder(db.images || DEFAULT_IMAGES),
+      videos: sortByOrder(db.videos || DEFAULT_VIDEOS),
+      services: db.services || DEFAULT_SERVICES,
+      vibrants: sortByOrder(db.vibrants || DEFAULT_VIBRANTS),
+      signatures: db.signatures || DEFAULT_SIGNATURES,
+      about: db.about || DEFAULT_ABOUT,
+    };
+  },
+
   async getSettings(): Promise<SiteSettings> {
     const db = await getFullDb();
     return db.settings || DEFAULT_SETTINGS;
@@ -280,7 +408,14 @@ export const vercelDb = {
 
   async setSettings(settings: SiteSettings): Promise<void> {
     const db = await getFullDb();
-    db.settings = settings;
+    const existing = db.settings || DEFAULT_SETTINGS;
+    const next = { ...settings };
+    // The admin UI receives a masked password. Keep the stored secret unless a
+    // genuinely new value was submitted.
+    if (!next.smtp_pass || next.smtp_pass === '********') {
+      next.smtp_pass = existing.smtp_pass;
+    }
+    db.settings = next;
     await saveFullDb(db);
   },
 

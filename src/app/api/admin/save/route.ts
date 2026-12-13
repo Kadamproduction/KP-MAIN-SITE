@@ -4,82 +4,72 @@ import { adminTokenFrom } from '@/lib/adminToken';
 import { DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { s3 } from '@/utils/s3';
 import { config } from '@/lib/config';
+import { handleRoute } from '@/lib/api';
 
 async function deleteFromR2(url: string) {
   try {
     const publicUrlPrefix = config.r2.publicUrl;
-    if (url.startsWith(publicUrlPrefix)) {
-      const key = url.replace(`${publicUrlPrefix}/`, '');
-      const command = new DeleteObjectCommand({
-        Bucket: config.r2.bucket,
-        Key: key,
-      });
-      await s3.send(command);
-      console.log('Successfully deleted key from R2:', key);
+    if (url.startsWith(`${publicUrlPrefix}/`)) {
+      const key = url.slice(publicUrlPrefix.length + 1);
+      if (!key || key.includes('\0')) return;
+      await s3.send(
+        new DeleteObjectCommand({
+          Bucket: config.r2.bucket,
+          Key: key,
+        })
+      );
     }
   } catch (err) {
-    console.warn('R2 delete warning for URL:', url, err);
+    console.warn('R2 delete warning', err instanceof Error ? err.name : 'unknown');
   }
 }
 
-export async function POST(request: Request) {
-  try {
-    const { 
-      token, 
-      settings, 
-      images, 
-      videos, 
-      serviceImages, 
-      vibrants,
-      signatures,
-      about,
-      adminCredentials,
-      deletedUrls 
-    } = await request.json();
-
-    // 1. Verify the signed session (body token, Bearer header or cookie).
-    const session = await adminTokenFrom(request, token);
-    if (!session) {
-      return NextResponse.json({ error: 'Unauthorized. Please log in again.' }, { status: 401 });
-    }
-
-    // 2. Perform updates to R2 DB (saved as database.json in R2)
-    if (settings) {
-      await vercelDb.setSettings(settings);
-    }
-    if (images) {
-      await vercelDb.setImages(images);
-    }
-    if (videos) {
-      await vercelDb.setVideos(videos);
-    }
-    if (serviceImages) {
-      await vercelDb.setServices(serviceImages);
-    }
-    if (vibrants) {
-      await vercelDb.setVibrants(vibrants);
-    }
-    if (signatures) {
-      await vercelDb.setSignatures(signatures);
-    }
-    if (about) {
-      await vercelDb.setAbout(about);
-    }
-    if (adminCredentials) {
-      await vercelDb.setCredentials(adminCredentials);
-    }
-
-    // 3. Clean up deleted files from R2
-    if (deletedUrls && Array.isArray(deletedUrls) && deletedUrls.length > 0) {
-      console.log('Cleaning up deleted files from Cloudflare R2:', deletedUrls);
-      for (const url of deletedUrls) {
-        await deleteFromR2(url);
-      }
-    }
-
-    return NextResponse.json({ success: true });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+async function handlePost(request: Request) {
+  // The browser can no longer read the signed cookie, so authorization comes
+  // only from the HttpOnly cookie (or an explicit Bearer header).
+  const session = await adminTokenFrom(request);
+  if (!session) {
+    return NextResponse.json(
+      { error: 'Unauthorized. Please log in again.' },
+      { status: 401, headers: { 'Cache-Control': 'no-store' } }
+    );
   }
+
+  const {
+    settings,
+    images,
+    videos,
+    serviceImages,
+    vibrants,
+    signatures,
+    about,
+    deletedUrls,
+  } = await request.json();
+
+  // Credentials are intentionally not writable here. Use the OTP-protected
+  // /api/admin/change-credentials flow instead of posting a password hash.
+  if (settings) await vercelDb.setSettings(settings);
+  if (images) await vercelDb.setImages(images);
+  if (videos) await vercelDb.setVideos(videos);
+  if (serviceImages) await vercelDb.setServices(serviceImages);
+  if (vibrants) await vercelDb.setVibrants(vibrants);
+  if (signatures) await vercelDb.setSignatures(signatures);
+  if (about) await vercelDb.setAbout(about);
+
+  if (Array.isArray(deletedUrls) && deletedUrls.length > 0) {
+    for (const url of deletedUrls.slice(0, 100)) {
+      if (typeof url === 'string') await deleteFromR2(url);
+    }
+  }
+
+  return NextResponse.json(
+    { success: true },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
 }
+
 export const dynamic = 'force-dynamic';
+
+export function POST(request: Request) {
+  return handleRoute('admin-save', () => handlePost(request));
+}

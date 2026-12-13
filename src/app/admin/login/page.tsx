@@ -5,31 +5,16 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { Lock, Mail, AlertTriangle, ArrowRight, CheckCircle, X, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 
-function sanitizeInput(val: string, type?: 'email' | 'password'): string {
-  if (!val) return '';
-  let clean = val
-    .replace(/[\u200B-\u200D\uFEFF\u200E\u200F\u202A-\u202E]/g, '') // zero-width & bidi controls
-    .replace(/[\r\n\t]/g, '')
-    .trim();
-
-  if (type === 'email') {
-    clean = clean.replace(/^(username|email|user)\s*:\s*/i, '');
-  } else if (type === 'password') {
-    clean = clean.replace(/^(password|pass)\s*:\s*/i, '');
-  }
-
-  clean = clean.trim();
-
-  if ((clean.startsWith('"') && clean.endsWith('"')) || (clean.startsWith("'") && clean.endsWith("'"))) {
-    clean = clean.slice(1, -1);
-  }
-
-  return clean.replace(/^[\s\u00A0\u2000-\u200F\u2028\u2029\u202F\u205F\u3000\uFEFF]+|[\s\u00A0\u2000-\u200F\u2028\u2029\u202F\u205F\u3000\uFEFF]+$/g, '');
+function normalizeUsername(value: string): string {
+  return value
+    .replace(/[\u200B-\u200D\uFEFF\u200E\u200F\u202A-\u202E]/g, '')
+    .trim()
+    .toLowerCase();
 }
 
 const inputClass =
-  'h-12 w-full rounded-xl border border-white/10 bg-white/[0.04] pl-11 pr-4 text-sm text-white placeholder:text-white/25 outline-none transition-colors focus:border-[#A855F7] focus:bg-white/[0.06]';
-const labelClass = 'mb-2 block text-[10px] font-bold uppercase tracking-[0.22em] text-white/45';
+  'h-12 w-full rounded-xl border border-white/10 bg-white/[0.04] pl-11 pr-4 text-sm text-white placeholder:text-white/45 outline-none transition-colors focus:border-[#A855F7] focus:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-[#A855F7]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]';
+const labelClass = 'mb-2 block text-[10px] font-bold uppercase tracking-[0.22em] text-white/65';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -42,7 +27,10 @@ export default function AdminLoginPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [showForgotModal, setShowForgotModal] = useState(false);
-  const [recoveryKey, setRecoveryKey] = useState('');
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetOtp, setResetOtp] = useState('');
+  const [resetCodeSending, setResetCodeSending] = useState(false);
+  const [resetCodeSent, setResetCodeSent] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [forgotLoading, setForgotLoading] = useState(false);
@@ -60,12 +48,13 @@ export default function AdminLoginPage() {
 
   const handleEmailPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
     e.preventDefault();
-    setEmail(sanitizeInput(e.clipboardData.getData('text'), 'email'));
+    setEmail(normalizeUsername(e.clipboardData.getData('text')));
   };
 
   const handlePasswordPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
     e.preventDefault();
-    setPassword(sanitizeInput(e.clipboardData.getData('text'), 'password'));
+    // Passwords are preserved exactly; trimming/quotes are part of the secret.
+    setPassword(e.clipboardData.getData('text'));
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -79,8 +68,8 @@ export default function AdminLoginPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email: sanitizeInput(email, 'email'),
-          password: sanitizeInput(password, 'password')
+          email: normalizeUsername(email),
+          password
         })
       });
       const data = await res.json();
@@ -89,7 +78,7 @@ export default function AdminLoginPage() {
         throw new Error(data.error || 'Invalid login credentials. Please try again.');
       }
 
-      login(data.token, data.user);
+      login(data.user);
       router.push('/admin');
     } catch (err: any) {
       setErrorMsg(err.message || 'Connection error. Please try again.');
@@ -98,10 +87,45 @@ export default function AdminLoginPage() {
     }
   };
 
+  const handleSendResetCode = async () => {
+    if (!resetEmail.trim()) {
+      setForgotError('Enter the registered admin email address.');
+      return;
+    }
+    setResetCodeSending(true);
+    setForgotError(null);
+    try {
+      const res = await fetch('/api/auth/reset-request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: resetEmail.trim() })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not request a reset code.');
+      setResetCodeSent(true);
+    } catch (err: any) {
+      setForgotError(err.message || 'Could not request a reset code.');
+    } finally {
+      setResetCodeSending(false);
+    }
+  };
+
   const handleForgotPasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (sanitizeInput(newPassword, 'password') !== sanitizeInput(confirmPassword, 'password')) {
+    if (!resetCodeSent) {
+      setForgotError('Request a verification code first.');
+      return;
+    }
+    if (!resetOtp.trim()) {
+      setForgotError('Enter the 6-digit code from your email.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
       setForgotError('Passwords do not match.');
+      return;
+    }
+    if (newPassword.length < 12) {
+      setForgotError('Password must be at least 12 characters long.');
       return;
     }
     setForgotLoading(true);
@@ -109,19 +133,20 @@ export default function AdminLoginPage() {
     setForgotSuccess(false);
 
     try {
-      const res = await fetch('/api/auth/recovery-reset', {
+      const res = await fetch('/api/auth/reset-confirm', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          recoveryKey: sanitizeInput(recoveryKey, 'email'),
-          newPassword: sanitizeInput(newPassword, 'password')
+          otp: resetOtp.trim(),
+          newUsername: resetEmail.trim().toLowerCase(),
+          newPassword
         })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to reset password.');
       setForgotSuccess(true);
     } catch (err: any) {
-      setForgotError(err.message);
+      setForgotError(err.message || 'Failed to reset password.');
     } finally {
       setForgotLoading(false);
     }
@@ -131,7 +156,9 @@ export default function AdminLoginPage() {
     setShowForgotModal(true);
     setForgotSuccess(false);
     setForgotError(null);
-    setRecoveryKey('');
+    setResetEmail(normalizeUsername(email));
+    setResetOtp('');
+    setResetCodeSent(false);
     setNewPassword('');
     setConfirmPassword('');
   };
@@ -152,7 +179,7 @@ export default function AdminLoginPage() {
                 <img src="/favicon.svg" width={44} height={44} alt="" className="h-11 w-11 rounded-xl" />
                 <div>
                   <p className="text-sm font-bold tracking-[0.16em]">KADAM PRODUCTION</p>
-                  <p className="text-[10px] uppercase tracking-[0.3em] text-white/35">Admin Console</p>
+                  <p className="text-[10px] uppercase tracking-[0.3em] text-white/50">Admin Console</p>
                 </div>
               </div>
 
@@ -188,8 +215,12 @@ export default function AdminLoginPage() {
             </div>
 
             {errorMsg && (
-              <div className="mb-5 flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-3.5 text-sm text-red-300">
-                <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+              <div
+                role="alert"
+                aria-live="assertive"
+                className="mb-5 flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-3.5 text-sm text-red-300"
+              >
+                <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
                 <p className="leading-relaxed">{errorMsg}</p>
               </div>
             )}
@@ -202,10 +233,9 @@ export default function AdminLoginPage() {
                     id="admin-user"
                     type="text"
                     required
-                    autoFocus
                     autoComplete="username"
                     onPaste={handleEmailPaste}
-                    placeholder="admin@kadamproduction.in"
+                    placeholder="you@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className={inputClass}
@@ -220,7 +250,7 @@ export default function AdminLoginPage() {
                   <button
                     type="button"
                     onClick={openForgot}
-                    className="rounded text-[10px] font-bold uppercase tracking-[0.16em] text-white/40 transition-colors hover:text-white"
+                    className="my-[-8px] rounded px-1 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-white/50 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A855F7]"
                   >
                     Forgot password?
                   </button>
@@ -242,6 +272,7 @@ export default function AdminLoginPage() {
                     type="button"
                     onClick={() => setShowPass(!showPass)}
                     aria-label={showPass ? 'Hide password' : 'Show password'}
+                    aria-pressed={showPass}
                     className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-white/35 transition-colors hover:text-white"
                   >
                     {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -268,8 +299,13 @@ export default function AdminLoginPage() {
               </button>
             </form>
 
-            <p className="mt-6 text-center text-[11px] leading-relaxed text-white/25">
+            <p className="mt-6 text-center text-[11px] leading-relaxed text-white/45">
               Protected area. Sessions expire after 24 hours.
+            </p>
+            <p className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-center text-[11px] text-white/40">
+              <a href="/privacy" className="underline decoration-white/20 underline-offset-4 hover:text-white">Privacy Policy</a>
+              <a href="/terms" className="underline decoration-white/20 underline-offset-4 hover:text-white">Terms</a>
+              <a href="/cookies" className="underline decoration-white/20 underline-offset-4 hover:text-white">Cookies</a>
             </p>
           </div>
         </div>
@@ -283,7 +319,7 @@ export default function AdminLoginPage() {
               <div>
                 <h3 className="text-lg font-semibold tracking-tight">Reset console password</h3>
                 <p className="mt-1 text-xs leading-relaxed text-white/40">
-                  Use your master recovery key to set a new password.
+                  We&apos;ll email a one-time code to the registered admin address.
                 </p>
               </div>
               <button
@@ -296,8 +332,12 @@ export default function AdminLoginPage() {
             </div>
 
             {forgotError && (
-              <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-500/20 bg-red-500/10 p-3.5 text-xs text-red-300">
-                <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+              <div
+                role="alert"
+                aria-live="assertive"
+                className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-500/20 bg-red-500/10 p-3.5 text-xs text-red-300"
+              >
+                <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
                 <p className="leading-relaxed">{forgotError}</p>
               </div>
             )}
@@ -319,17 +359,52 @@ export default function AdminLoginPage() {
             ) : (
               <form onSubmit={handleForgotPasswordSubmit} className="space-y-4">
                 <div>
-                  <label htmlFor="recovery-key" className={labelClass}>Master recovery key</label>
+                  <label htmlFor="reset-email" className={labelClass}>Username or registered email</label>
+                  <div className="flex gap-2">
+                    <div className="relative min-w-0 flex-1">
+                      <input
+                        id="reset-email"
+                        type="text"
+                        required
+                        autoComplete="username"
+                        value={resetEmail}
+                        onChange={(e) => setResetEmail(e.target.value)}
+                        className={inputClass}
+                      />
+                      <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleSendResetCode}
+                      disabled={resetCodeSending}
+                      className="h-12 shrink-0 rounded-xl border border-white/15 bg-white/5 px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-white/70 transition-colors hover:bg-white/10 disabled:opacity-50"
+                    >
+                      {resetCodeSending ? 'Sending…' : resetCodeSent ? 'Resend' : 'Send code'}
+                    </button>
+                  </div>
+                  {resetCodeSent && (
+                    <p className="mt-2 text-[11px] text-emerald-400">
+                      If the account exists, a code was sent to the registered address.
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label htmlFor="reset-otp" className={labelClass}>6-digit code</label>
                   <div className="relative">
                     <input
-                      id="recovery-key"
+                      id="reset-otp"
                       type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      pattern="[0-9]*"
+                      maxLength={6}
                       required
-                      value={recoveryKey}
-                      onChange={(e) => setRecoveryKey(e.target.value)}
+                      value={resetOtp}
+                      onChange={(e) => setResetOtp(e.target.value.replace(/\D/g, ''))}
                       className={inputClass}
                     />
-                    <Lock className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
+                    <ShieldCheck className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
                   </div>
                 </div>
 
@@ -340,6 +415,7 @@ export default function AdminLoginPage() {
                       id="new-pass"
                       type="password"
                       required
+                      minLength={12}
                       autoComplete="new-password"
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
@@ -356,6 +432,7 @@ export default function AdminLoginPage() {
                       id="confirm-pass"
                       type="password"
                       required
+                      minLength={12}
                       autoComplete="new-password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}

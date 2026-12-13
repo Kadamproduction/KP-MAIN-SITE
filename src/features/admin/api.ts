@@ -29,17 +29,13 @@ async function postJson<T>(url: string, body: unknown, fallback: string): Promis
 }
 
 export async function fetchAdminData(): Promise<AdminBootstrapData> {
-  const response = await fetch(`/api/public/data?t=${Date.now()}`);
+  const response = await fetch(`/api/admin/data?t=${Date.now()}`, { cache: "no-store" });
   if (!response.ok) return parseError(response, "Failed to load database.");
   return (await response.json()) as AdminBootstrapData;
 }
 
-export async function fetchAdminCredentials(token: string): Promise<AdminCredentials | null> {
-  const response = await fetch("/api/admin/credentials", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ token }),
-  });
+export async function fetchAdminCredentials(): Promise<AdminCredentials | null> {
+  const response = await fetch("/api/admin/credentials", { cache: "no-store" });
   if (!response.ok) return null;
   return (await response.json()) as AdminCredentials;
 }
@@ -66,7 +62,6 @@ export async function uploadToR2(file: File): Promise<string> {
 }
 
 export type SaveAdminPayload = {
-  token: string;
   settings: SiteSettings;
   images: DBImage[];
   videos: DBVideo[];
@@ -74,13 +69,6 @@ export type SaveAdminPayload = {
   vibrants: DBVibrant[];
   signatures: DBSignatureProject[];
   about: DBAbout;
-  adminCredentials: {
-    username: string;
-    passwordHash: string;
-    resetCount: number;
-    recoveryKey: string;
-    resetPeriodStart: number | null;
-  };
   deletedUrls: string[];
 };
 
@@ -94,7 +82,6 @@ export async function sendCredentialsOtp(): Promise<string> {
 }
 
 export async function changeAdminCredentials(input: {
-  token: string;
   otp: string;
   newUsername: string;
   newPassword: string;

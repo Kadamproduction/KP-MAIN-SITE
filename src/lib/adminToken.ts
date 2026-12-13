@@ -86,25 +86,18 @@ export async function verifyAdminToken(token?: string | null): Promise<AdminToke
 }
 
 /**
- * Reads the admin token from a request body value, a Bearer header or the
- * HttpOnly-style cookie, in that order. Returns null when none is valid.
+ * Reads the admin token from a Bearer header or the signed HttpOnly cookie.
+ * The browser never receives the token, so a request-body token is no longer
+ * accepted; that keeps it out of client JS and request logs.
  */
-export async function adminTokenFrom(
-  request: Request,
-  bodyToken?: unknown
-): Promise<AdminTokenPayload | null> {
+export async function adminTokenFrom(request: Request): Promise<AdminTokenPayload | null> {
   const header = request.headers.get('authorization');
   const bearer = header?.toLowerCase().startsWith('bearer ') ? header.slice(7).trim() : null;
   const cookie = request.headers
     .get('cookie')
     ?.match(/(?:^|;\s*)admin_token=([^;]+)/)?.[1];
 
-  const candidates = [
-    typeof bodyToken === 'string' ? bodyToken : null,
-    bearer,
-    cookie ? decodeURIComponent(cookie) : null,
-  ];
-
+  const candidates = [bearer, cookie ? decodeURIComponent(cookie) : null];
   for (const candidate of candidates) {
     const payload = await verifyAdminToken(candidate);
     if (payload) return payload;

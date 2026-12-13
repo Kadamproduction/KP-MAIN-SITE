@@ -15,6 +15,8 @@ import SpotlightNavbar from '@/components/SpotlightNavbar';
 import Footer from '@/components/Footer';
 import Image from 'next/image';
 import { useAuth } from '@/context/AuthContext';
+import Link from 'next/link';
+import { LEGAL_LINKS } from '@/lib/legal';
 
 
 const servicesData = [
@@ -507,6 +509,31 @@ function ServicesContent() {
             >
               <ChevronRight className="w-5 h-5" />
             </button>
+          </div>
+        </section>
+
+        {/* BOOKING TERMS */}
+        <section className="shell pb-12 md:pb-16">
+          <div className="rounded-2xl border border-white/10 bg-zinc-900/40 p-5 md:p-6">
+            <p className="text-sm font-semibold text-white">Before you book</p>
+            <p className="mt-2 max-w-3xl text-xs leading-relaxed text-zinc-400">
+              A quote is valid for the period written in it. A booking is confirmed only when we
+              accept it in writing and receive the advance shown in the quote. GST is charged at
+              the rate on your invoice. Setup hours, event hours, travel, power and venue duties are
+              stated in the quote. Cancellation, rescheduling and refunds follow our published
+              policy.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs">
+              {LEGAL_LINKS.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="text-zinc-300 underline decoration-white/20 underline-offset-4 transition-colors hover:text-white"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
 

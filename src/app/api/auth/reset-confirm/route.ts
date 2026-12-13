@@ -1,53 +1,97 @@
 import { NextResponse } from 'next/server';
 import { vercelDb } from '@/utils/vercelDb';
-import { verifyPassword, hashPassword } from '@/utils/crypto';
+import { hashPassword, validatePassword, verifyPassword } from '@/utils/crypto';
+import { handleRoute } from '@/lib/api';
 
-export async function POST(request: Request) {
-  try {
-    const { otp, token, newUsername, newPassword } = await request.json();
+const MAX_OTP_ATTEMPTS = 5;
+const WINDOW_MS = 15 * 60 * 1000;
+const MAX_REQUESTS = 10;
+const USERNAME_RE = /^[A-Za-z0-9._@+-]{3,64}$/;
+const attempts = new Map<string, { count: number; resetAt: number }>();
 
-    const inputCode = otp || token;
-    if (!inputCode || !newUsername || !newPassword) {
-      return NextResponse.json({ error: 'Missing 6-digit OTP, new username, or new password.' }, { status: 400 });
-    }
+function rateLimited(ip: string): boolean {
+  const now = Date.now();
+  const entry = attempts.get(ip);
+  if (!entry || now > entry.resetAt) {
+    attempts.set(ip, { count: 1, resetAt: now + WINDOW_MS });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > MAX_REQUESTS;
+}
 
-    const credentials = await vercelDb.getCredentials();
+function error(message: string, status = 400) {
+  return NextResponse.json({ error: message }, { status, headers: { 'Cache-Control': 'no-store' } });
+}
 
-    const dbOtp = credentials.otpCode || credentials.resetToken;
-    const dbExpiry = credentials.otpExpiry || credentials.resetTokenExpiry || 0;
+async function handlePost(request: Request) {
+  const ip =
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    request.headers.get('x-real-ip') ||
+    'unknown';
+  if (rateLimited(ip)) return error('Too many attempts. Please wait and try again.', 429);
 
-    if (!dbOtp) {
-      return NextResponse.json({ error: 'Invalid or expired OTP code.' }, { status: 400 });
-    }
+  const body = await request.json().catch(() => ({}));
+  const otp = typeof body.otp === 'string' ? body.otp.trim() : '';
+  const newUsername = typeof body.newUsername === 'string' ? body.newUsername.trim() : '';
+  const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
 
-    // Verify hashed OTP code
-    const isOtpValid = verifyPassword(inputCode, dbOtp);
-    if (!isOtpValid) {
-      return NextResponse.json({ error: 'Invalid or expired OTP code.' }, { status: 400 });
-    }
+  if (!otp || !newUsername || !newPassword) {
+    return error('Missing 6-digit OTP, new username, or new password.');
+  }
+  if (!USERNAME_RE.test(newUsername)) {
+    return error('Username must be 3-64 characters (letters, numbers, . _ @ + -).');
+  }
+  const passwordError = validatePassword(newPassword);
+  if (passwordError) return error(passwordError);
 
-    if (Date.now() > dbExpiry) {
-      return NextResponse.json({ error: 'OTP has expired. Please request a new OTP.' }, { status: 400 });
-    }
+  const credentials = await vercelDb.getCredentials();
 
-    // Hash the new password before storing it
-    credentials.username = newUsername;
-    credentials.passwordHash = hashPassword(newPassword);
-    
-    // Invalidate OTP after single-use
+  if (!credentials.otpCode || !credentials.otpExpiry) {
+    return error('Invalid or expired OTP code.');
+  }
+  if (Date.now() > credentials.otpExpiry) {
     credentials.otpCode = null;
     credentials.otpExpiry = null;
-    credentials.resetToken = null;
-    credentials.resetTokenExpiry = null;
-    credentials.resetCount = 0; // Clear lockout stats
-    credentials.resetPeriodStart = null;
-
+    credentials.otpAttempts = 0;
     await vercelDb.setCredentials(credentials);
-
-    return NextResponse.json({ success: true, message: 'Admin credentials updated successfully!' });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return error('OTP has expired. Please request a new OTP.');
   }
+  if ((credentials.otpAttempts || 0) >= MAX_OTP_ATTEMPTS) {
+    credentials.otpCode = null;
+    credentials.otpExpiry = null;
+    credentials.otpAttempts = 0;
+    await vercelDb.setCredentials(credentials);
+    return error('Too many invalid OTP attempts. Please request a new OTP.', 429);
+  }
+
+  if (!verifyPassword(otp, credentials.otpCode)) {
+    credentials.otpAttempts = (credentials.otpAttempts || 0) + 1;
+    await vercelDb.setCredentials(credentials);
+    return error('Invalid or expired OTP code.', 400);
+  }
+
+  credentials.username = newUsername;
+  credentials.passwordHash = hashPassword(newPassword);
+  credentials.otpCode = null;
+  credentials.otpExpiry = null;
+  credentials.otpAttempts = 0;
+  credentials.resetToken = null;
+  credentials.resetTokenExpiry = null;
+  credentials.resetCount = 0;
+  credentials.resetPeriodStart = null;
+  credentials.lastOtpSentAt = null;
+
+  await vercelDb.setCredentials(credentials);
+
+  return NextResponse.json(
+    { success: true, message: 'Admin credentials updated successfully.' },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
 }
 
 export const dynamic = 'force-dynamic';
+
+export function POST(request: Request) {
+  return handleRoute('auth-reset-confirm', () => handlePost(request));
+}

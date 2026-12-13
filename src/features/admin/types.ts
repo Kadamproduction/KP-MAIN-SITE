@@ -73,8 +73,6 @@ export interface SiteSettings {
 
 export interface AdminCredentials {
   username: string;
-  password: string;
-  recoveryKey?: string;
   resetCount?: number;
   resetPeriodStart?: number | null;
 }

@@ -1,0 +1,9 @@
+Kadam Production — Invoice QAP5-KP20269101
+QA intro for QA P5 Full Invoice. Invoice QAP5-KP20269101.
+Invoice: QAP5-KP20269101
+Issued: 12/12/2026
+Total: ₹2,36,000
+GST (18%): ₹36,000
+Advance paid: ₹50,000
+Balance due: ₹1,86,000
+View invoice: https://app.kadamproduction.in/invoice/35

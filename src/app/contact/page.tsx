@@ -10,6 +10,8 @@ import SpotlightNavbar from '@/components/SpotlightNavbar';
 import Footer from '@/components/Footer';
 import { useAuth } from '@/context/AuthContext';
 import { GOOGLE_MAPS_PLACE_URL } from '@/lib/siteLinks';
+import MapEmbed from '@/components/legal/MapEmbed';
+import Link from 'next/link';
 
 const InstagramIcon = (props: any) => (
   <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -186,18 +188,25 @@ export default function ContactPage() {
 
           </div>
 
-          {/* FULL-WIDTH EMBEDDED GOOGLE MAP */}
-          <div className="w-full relative rounded-3xl overflow-hidden border-2 border-white/10 shadow-2xl">
-            <iframe 
-              src={`https://maps.google.com/maps?q=${encodeURIComponent(siteSettings.address || 'Kadam Production, Gaurav Path Road, Surat')}&t=&z=16&ie=UTF8&iwloc=&output=embed`}
-              width="100%" 
-              height="400" 
-              style={{ border: 0 }} 
-              allowFullScreen={true}
-              loading="lazy" 
-              referrerPolicy="no-referrer-when-downgrade"
-              className="w-full h-[300px] md:h-[400px] grayscale opacity-90"
-            />
+          {/* FULL-WIDTH MAP — loads only after the visitor allows external content */}
+          <MapEmbed query={siteSettings.address || 'Kadam Production, Gaurav Path Road, Surat'} />
+
+          {/* EXTERNAL SERVICES AND CONSENT NOTICE */}
+          <div className="rounded-2xl border border-white/10 bg-zinc-900/40 p-5 text-xs leading-relaxed text-zinc-400">
+            <p>
+              <span className="font-semibold text-white">External services.</span> WhatsApp, Instagram
+              and email open services run by other companies. Their own privacy and cookie policies
+              apply once you open them. The Google Map above loads only after you allow external
+              content.
+            </p>
+            <p className="mt-2">
+              By contacting us you agree to our{' '}
+              <Link href="/privacy" className="text-zinc-200 underline decoration-white/25 underline-offset-4 hover:text-white">
+                Privacy Policy
+              </Link>
+              . We use your details to answer your enquiry and prepare a quote. We send marketing
+              messages only if you opt in separately.
+            </p>
           </div>
 
         </section>

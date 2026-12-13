@@ -76,15 +76,8 @@ export function AdminDashboard() {
   });
   const [settings, setSettings] = useState<SiteSettings>({ email: '', phone_1: '', phone_2: '', address: '' });
   
-  // Admin credentials states
+  // Admin credential metadata (the server never sends the hash or reset keys).
   const [adminUsername, setAdminUsername] = useState('admin');
-  const [adminPassword, setAdminPassword] = useState('');
-  const [adminRecoveryKey, setAdminRecoveryKey] = useState('KP-777-RESET');
-  const [initialAdminUsername, setInitialAdminUsername] = useState('admin');
-  const [initialAdminPassword, setInitialAdminPassword] = useState('');
-  const [initialAdminRecoveryKey, setInitialAdminRecoveryKey] = useState('KP-777-RESET');
-  const [resetCount, setResetCount] = useState(0);
-  const [resetPeriodStart, setResetPeriodStart] = useState<number | null>(null);
   const [showPass, setShowPass] = useState(false);
 
   // Credentials change modal states
@@ -179,18 +172,8 @@ export function AdminDashboard() {
         setSettingsSnapshot(JSON.stringify(data.settings));
       }
 
-      // Securely fetch admin credentials
-      const credData = token ? await fetchAdminCredentials(token) : null;
-      if (credData) {
-        setAdminUsername(credData.username);
-        setAdminPassword(credData.password);
-        setAdminRecoveryKey(credData.recoveryKey || 'KP-777-RESET');
-        setInitialAdminUsername(credData.username);
-        setInitialAdminPassword(credData.password);
-        setInitialAdminRecoveryKey(credData.recoveryKey || 'KP-777-RESET');
-        setResetCount(credData.resetCount || 0);
-        setResetPeriodStart(credData.resetPeriodStart || null);
-      }
+      const credData = token ? await fetchAdminCredentials() : null;
+      if (credData) setAdminUsername(credData.username);
 
       const loadedServices = data.services || [];
       setServiceImages(loadedServices);
@@ -247,7 +230,6 @@ export function AdminDashboard() {
   // Helper to determine if unsaved changes exist
   const hasChanges = () => {
     if (JSON.stringify(settings) !== settingsSnapshot) return true;
-    if (adminUsername !== initialAdminUsername || adminPassword !== initialAdminPassword || adminRecoveryKey !== initialAdminRecoveryKey) return true;
     
     const currentImagesSerialized = JSON.stringify(images.map(img => ({
       id: img.id,
@@ -799,7 +781,6 @@ export function AdminDashboard() {
 
       // Save database and trigger cleanups
       await saveAdminData({
-        token,
         settings,
         images: processedImages.map((img, idx) => ({ ...img, order_index: idx })),
         videos: processedVideos.map((vid, idx) => ({ ...vid, order_index: idx })),
@@ -807,20 +788,10 @@ export function AdminDashboard() {
         vibrants: processedVibrants.map((v, idx) => ({ ...v, order_index: idx })),
         signatures: processedSignatures,
         about: processedAbout,
-        adminCredentials: {
-          username: adminUsername,
-          passwordHash: adminPassword,
-          resetCount: resetCount,
-          recoveryKey: adminRecoveryKey,
-          resetPeriodStart: resetPeriodStart
-        },
         deletedUrls
       });
 
       await fetchData();
-      setInitialAdminUsername(adminUsername);
-      setInitialAdminPassword(adminPassword);
-      setInitialAdminRecoveryKey(adminRecoveryKey);
       setShowSuccessToast(true);
       setTimeout(() => setShowSuccessToast(false), 5000);
     } catch (err: any) {
@@ -844,45 +815,23 @@ export function AdminDashboard() {
     }
   };
 
-  const sanitizeInput = (val: string, type?: 'email' | 'password'): string => {
-    if (!val) return '';
-    let clean = val
-      .replace(/[\u200B-\u200D\uFEFF\u200E\u200F\u202A-\u202E]/g, '') // remove zero-width & RTL/LTR control characters
-      .replace(/[\r\n\t]/g, '') // remove carriage returns, newlines, tabs
-      .trim();
-
-    // Strip prefixes like "username : ", "password : "
-    if (type === 'email') {
-      clean = clean.replace(/^(username|email|user)\s*:\s*/i, '');
-    } else if (type === 'password') {
-      clean = clean.replace(/^(password|pass)\s*:\s*/i, '');
-    }
-
-    clean = clean.trim();
-
-    // Strip leading and trailing double/single quotes if present
-    if ((clean.startsWith('"') && clean.endsWith('"')) || (clean.startsWith("'") && clean.endsWith("'"))) {
-      clean = clean.slice(1, -1);
-    }
-
-    // Strip any remaining wide unicode spaces or mathematical spaces from beginning/end
-    return clean.replace(/^[\s\u00A0\u2000-\u200F\u2028\u2029\u202F\u205F\u3000\uFEFF]+|[\s\u00A0\u2000-\u200F\u2028\u2029\u202F\u205F\u3000\uFEFF]+$/g, '');
-  };
-
   const handleChangeCredentials = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (sanitizeInput(newPassword, 'password') !== sanitizeInput(confirmNewPassword, 'password')) {
+    if (newPassword !== confirmNewPassword) {
       setCredsChangeError('New passwords do not match.');
+      return;
+    }
+    if (newPassword.length < 12) {
+      setCredsChangeError('Password must be at least 12 characters long.');
       return;
     }
     setCredsChangeLoading(true);
     setCredsChangeError(null);
     try {
       await changeAdminCredentials({
-        token: token || '',
-        otp: sanitizeInput(credsOtp, 'email'),
-        newUsername: sanitizeInput(newUsername, 'email'),
-        newPassword: sanitizeInput(newPassword, 'password')
+        otp: credsOtp.trim(),
+        newUsername: newUsername.trim(),
+        newPassword
       });
       alert('Success! Credentials updated successfully.');
       setShowCredsModal(false);
@@ -2036,7 +1985,7 @@ export function AdminDashboard() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                       <span className="text-[10px] font-bold text-zinc-550 uppercase tracking-widest block">Credential Resets</span>
-                      <span className="text-xs text-zinc-350 mt-1 block">Status: <strong className="text-emerald-400 font-bold">Unlimited ♾️</strong></span>
+                      <span className="text-xs text-zinc-350 mt-1 block">Status: <strong className="text-emerald-400 font-bold">Protected by 6-digit email OTP</strong></span>
                     </div>
                     <button
                       type="button"

@@ -11,6 +11,10 @@ export const config = {
   admin: {
     /** HMAC secret for signed admin session cookies. */
     secret: raw("ADMIN_AUTH_SECRET"),
+    /** Dedicated key for secrets stored in database.json (falls back to the session secret). */
+    dbSecret: raw("DB_ENCRYPTION_KEY"),
+    /** Optional one-time bootstrap hash for a brand new database. */
+    initialPasswordHash: raw("ADMIN_INITIAL_PASSWORD_HASH"),
   },
 
   r2: {

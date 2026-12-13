@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { GOOGLE_MAPS_PLACE_URL } from '@/lib/siteLinks';
+import { BUSINESS, LEGAL_LINKS } from '@/lib/legal';
+import { CookieSettingsButton } from '@/components/legal/CookieConsent';
 
 const InstagramIcon = (props: any) => (
   <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -188,6 +190,30 @@ export default function Footer() {
               <span>Available 24/7 for Events</span>
             </li>
           </ul>
+        </div>
+      </div>
+
+      {/* Legal links and business identity */}
+      <div className="max-w-[var(--page-max)] mx-auto border-t border-white/5 pt-6 pb-6">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+            {LEGAL_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="text-zinc-400 hover:text-white transition-colors"
+              >
+                {link.label}
+              </Link>
+            ))}
+            <CookieSettingsButton className="text-zinc-400 hover:text-white transition-colors" />
+          </nav>
+          <p className="text-[11px] leading-relaxed text-zinc-500">
+            {BUSINESS.name} · {BUSINESS.address} ·{' '}
+            <a href={`mailto:${BUSINESS.email}`} className="hover:text-zinc-300 transition-colors">
+              {BUSINESS.email}
+            </a>
+          </p>
         </div>
       </div>
 
