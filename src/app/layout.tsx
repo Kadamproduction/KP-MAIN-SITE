@@ -1,12 +1,6 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Space_Grotesk, Lora, Courier_Prime, Gloock } from 'next/font/google';
+import { Space_Grotesk, Lora, Courier_Prime, Gloock } from 'next/font/google';
 import './globals.css';
-
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-});
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -18,6 +12,7 @@ const lora = Lora({
   subsets: ['latin'],
   variable: '--font-lora',
   display: 'swap',
+  preload: false,
 });
 
 const courierPrime = Courier_Prime({
@@ -25,6 +20,7 @@ const courierPrime = Courier_Prime({
   weight: ['400', '700'],
   variable: '--font-courier-prime',
   display: 'swap',
+  preload: false,
 });
 
 const gloock = Gloock({
@@ -32,6 +28,7 @@ const gloock = Gloock({
   weight: ['400'],
   variable: '--font-gloock',
   display: 'swap',
+  preload: false,
 });
 
 export const viewport: Viewport = {
@@ -83,7 +80,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable} ${lora.variable} ${courierPrime.variable} ${gloock.variable} dark h-full antialiased`}>
+    <html lang="en" className={`${spaceGrotesk.variable} ${lora.variable} ${courierPrime.variable} ${gloock.variable} dark h-full antialiased`}>
       <head>
         <link rel="preload" href="/logo.png" as="image" />
         {/* No video preloads: `as="video"` is unsupported (the browser warned)
