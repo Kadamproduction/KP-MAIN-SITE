@@ -61,7 +61,7 @@ export const metadata: Metadata = {
   other: { 'kp-build': process.env.VERCEL_GIT_COMMIT_SHA || 'dev' },
   openGraph: {
     title: 'Kadam Production | Premium Event Services',
-    description: '1000+ events completed. Professional DJ, sound, and lighting services.',
+    description: 'Professional DJ, sound, and lighting services for events across India.',
     url: '/',
     siteName: 'Kadam Production',
     images: ['/og-image.jpg'],
@@ -70,7 +70,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Kadam Production | Premium Event Services',
-    description: '1000+ events completed. Professional DJ, sound, and lighting services.',
+    description: 'Professional DJ, sound, and lighting services for events across India.',
   },
 };
 

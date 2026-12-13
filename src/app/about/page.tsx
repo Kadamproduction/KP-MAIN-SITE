@@ -92,7 +92,7 @@ export default function AboutPage() {
                 </span>
               </h1>
               <p className="text-sm md:text-md text-zinc-400 font-semibold tracking-wider max-w-xl leading-relaxed">
-                10+ years of creating unforgettable experiences. Gujarat&apos;s leading production agency supplying high-end audio setups, truss structures, and silent generator fleets.
+                10+ years of creating unforgettable experiences.                 A Gujarat production agency supplying high-end audio setups, truss structures, and silent generator fleets.
               </p>
             </div>
 

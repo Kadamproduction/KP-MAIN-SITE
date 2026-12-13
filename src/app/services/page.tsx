@@ -128,7 +128,7 @@ const servicesData = [
       'CO2 Cryo Jet machines',
       'Dry Ice low clouds machine',
       'Confetti blast launchers',
-      'Licensed crew operations'
+      'Trained crew operations'
     ],
     image: '/images/ChatGPT_Image_Jul_8_2026_02_56_39_PM_nux2y0.png',
   },
@@ -143,7 +143,7 @@ const servicesData = [
       'Aluminum truss arches & gates',
       'Height adjustable stages',
       'Anti-slip stage carpet flooring',
-      'Weight certified safety rigging',
+      'Engineered safety rigging',
       'LED panel scaffolding borders'
     ],
     image: '/images/ChatGPT_Image_Jul_8_2026_02_34_55_PM_nbkkog.png',
