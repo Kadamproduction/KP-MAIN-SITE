@@ -58,6 +58,7 @@ export const metadata: Metadata = {
     ]
   },
   manifest: '/site.webmanifest',
+  other: { 'kp-build': process.env.VERCEL_GIT_COMMIT_SHA || 'dev' },
   openGraph: {
     title: 'Kadam Production | Premium Event Services',
     description: '1000+ events completed. Professional DJ, sound, and lighting services.',
