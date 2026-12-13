@@ -326,7 +326,14 @@ async function getFullDb(): Promise<any> {
     const updated = seedDefaults(db);
 
     if (updated || migrated) {
-      await saveFullDb(db);
+      // A read must not fail because the deployment token is read-only or the
+      // write-back is temporarily unavailable. The returned copy is already
+      // migrated in memory; the next successful admin save persists it.
+      try {
+        await saveFullDb(db);
+      } catch (err: any) {
+        console.error('R2 migration write skipped:', err?.name || 'unknown');
+      }
     }
 
     return db;
