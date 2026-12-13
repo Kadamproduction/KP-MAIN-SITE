@@ -269,7 +269,7 @@ export default function HomePage() {
   useEffect(() => {
     async function loadKVVideos() {
       try {
-        const res = await fetch(`/api/public/data?t=${Date.now()}`);
+        const res = await fetch("/api/public/data");
         if (!res.ok) throw new Error('API request failed');
         const data = await res.json();
         if (data.videos && data.videos.length > 0) {
@@ -305,14 +305,14 @@ export default function HomePage() {
     // second here delays the first interactive paint of the whole site.
     const minTimer = setTimeout(() => {
       setMinTimeElapsed(true);
-    }, 900);
+    }, 350);
 
     // Fallback maximum timeout to prevent an infinite loader
     // Never hold the curtain longer than this: on a slow mobile connection the
     // hero clip can take many seconds, and a stuck loader reads as a dead site.
     const fallbackTimer = setTimeout(() => {
       setVideoLoaded(true);
-    }, 3000);
+    }, 1500);
 
     return () => {
       window.removeEventListener('resize', handleResize);

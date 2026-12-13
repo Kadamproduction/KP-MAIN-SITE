@@ -32,7 +32,7 @@ export default function AboutPage() {
   useEffect(() => {
     async function loadAboutData() {
       try {
-        const res = await fetch(`/api/public/data?t=${Date.now()}`);
+        const res = await fetch("/api/public/data");
         if (!res.ok) throw new Error('API request failed');
         const data = await res.json();
         if (data.about) {

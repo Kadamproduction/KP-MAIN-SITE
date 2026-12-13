@@ -147,7 +147,7 @@ function GalleryContent() {
   useEffect(() => {
     async function loadKVImages() {
       try {
-        const res = await fetch(`/api/public/data?t=${Date.now()}`);
+        const res = await fetch("/api/public/data");
         if (!res.ok) throw new Error('API request failed');
         const data = await res.json();
         if (data.images && data.images.length > 0) {
@@ -283,8 +283,8 @@ function GalleryContent() {
                   src={image.src} 
                   alt={image.title}
                   fill
-                  unoptimized
-                  sizes="(max-width: 640px) 300px, (max-width: 768px) 380px, 50vw"
+                  quality={70}
+                  sizes="(max-width: 640px) 50vw, (max-width: 768px) 50vw, 50vw"
                   className="object-cover"
                 />
                 

@@ -85,7 +85,6 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable} ${lora.variable} ${courierPrime.variable} ${gloock.variable} dark h-full antialiased`}>
       <head>
-        <link rel="preload" href="/Logo.json" as="fetch" crossOrigin="anonymous" />
         <link rel="preload" href="/logo.png" as="image" />
         {/* No video preloads: `as="video"` is unsupported (the browser warned)
             and seven preloads competed with the hero clip for bandwidth. */}

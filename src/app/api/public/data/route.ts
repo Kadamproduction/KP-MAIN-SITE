@@ -5,7 +5,7 @@ import { handleRoute } from '@/lib/api';
 async function handleGet() {
   const data = await vercelDb.getPublicData();
   return NextResponse.json(data, {
-    headers: { 'Cache-Control': 'public, max-age=0, s-maxage=60' },
+    headers: { 'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600' },
   });
 }
 

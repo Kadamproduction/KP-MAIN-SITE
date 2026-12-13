@@ -63,7 +63,7 @@ export default function ProjectsSection() {
   useEffect(() => {
     async function loadSignatures() {
       try {
-        const res = await fetch(`/api/public/data?t=${Date.now()}`);
+        const res = await fetch("/api/public/data");
         if (!res.ok) throw new Error('API request failed');
         const data = await res.json();
         if (data.signatures && data.signatures.length > 0) {
