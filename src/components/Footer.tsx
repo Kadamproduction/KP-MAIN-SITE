@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { 
-  Film, Phone, Mail, MapPin, Clock, ArrowUpRight, ChevronDown 
+  Phone, Mail, MapPin, Clock, ArrowUpRight, ChevronDown 
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { GOOGLE_MAPS_PLACE_URL } from '@/lib/siteLinks';

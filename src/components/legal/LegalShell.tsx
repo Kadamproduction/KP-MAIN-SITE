@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import SpotlightNavbar from "@/components/SpotlightNavbar";
 import Footer from "@/components/Footer";
 import { BUSINESS, LEGAL_EFFECTIVE, LEGAL_LINKS, LEGAL_VERSION } from "@/lib/legal";
@@ -24,6 +25,26 @@ export default function LegalShell({
       <main className="relative min-h-screen bg-black text-white print:bg-white print:text-black">
         <section className="border-b border-white/5 bg-gradient-to-b from-zinc-900/60 via-black to-black">
           <div className="shell pb-10 pt-28 md:pb-14 md:pt-36">
+            <div className="mb-8 flex items-center justify-between gap-4">
+              <Link href="/" className="flex min-h-11 items-center gap-3 rounded-lg">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/logo.png"
+                  alt="Kadam Production logo"
+                  width={44}
+                  height={44}
+                  className="h-11 w-11 shrink-0 object-contain"
+                />
+                <span className="text-sm font-semibold tracking-tight text-white">Kadam Production</span>
+              </Link>
+              <Link
+                href="/"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-xs font-semibold text-zinc-400 transition-colors hover:text-white"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                Back to home
+              </Link>
+            </div>
             <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-zinc-500">
               Legal · Kadam Production
             </p>
