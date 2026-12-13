@@ -18,9 +18,15 @@ export const config = {
   },
 
   r2: {
-    accountId: raw("R2_ACCOUNT_ID"),
-    accessKeyId: raw("R2_ACCESS_KEY_ID"),
-    secretAccessKey: raw("R2_SECRET_ACCESS_KEY"),
+    // Accept both the current R2_* names and the older names this Vercel
+    // project was first configured with, so a deploy never loses storage
+    // access because of a variable renamed in code only.
+    accountId:
+      raw("R2_ACCOUNT_ID") ||
+      raw("ACCOUNTID") ||
+      raw("S3APIENDPOINT").replace(/^https?:\/\//, "").replace(/\.r2\.cloudflarestorage\.com.*$/, ""),
+    accessKeyId: raw("R2_ACCESS_KEY_ID") || raw("ACCESSKEYID"),
+    secretAccessKey: raw("R2_SECRET_ACCESS_KEY") || raw("SECRETACCESSKEY"),
     bucket: raw("R2_BUCKET_NAME") || "kadam-assets",
     /** Branded public host for bucket objects, no trailing slash. */
     publicUrl: (raw("R2_PUBLIC_URL") || "https://assets.kadamproduction.in").replace(/\/+$/, ""),
