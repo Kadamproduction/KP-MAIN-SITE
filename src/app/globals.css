@@ -80,26 +80,25 @@ h1, h2, h3, h4, h5, h6, .hero-heading {
   font-weight: 600 !important;
 }
 
-/* Brand mark scale. Tied to the viewport (not fixed px) so the same logo looks
-   right on an iPhone, an iPad in either orientation and a MacBook: it can never
-   swallow the hero copy, and it grows on large screens. vh is declared first as
-   the fallback for browsers without svh. */
+/* Brand mark: the original square transparent artwork, shown big and
+   centred. Tied to the viewport (not fixed px) so it never overflows:
+   phones get min(70vw, 420px), larger screens scale up capped by height
+   so the hero copy always keeps its space. vh declared first as fallback. */
 .hero-logo {
-  width: clamp(170px, 62vw, 240px);
+  width: min(70vw, 420px);
+  margin-inline: auto;
 }
-@media (min-width: 640px) {
-  .hero-logo { width: clamp(240px, 52vw, 300px); }
+.hero-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-inline: auto;
 }
 @media (min-width: 768px) {
-  .hero-logo { width: min(38vw, 48vh, 380px); width: min(38vw, 48svh, 380px); }
-  /* The Lottie artwork is a 16:9 canvas inside this square box, so the round
-     mark only drew at about half the box width. Scale the artwork itself (a
-     visual transform only, no layout change) so it balances the headline. */
-  .hero-logo > div { transform: scale(1.7); transform-origin: center; }
+  .hero-logo { width: min(42vw, 52vh, 460px); width: min(42vw, 52svh, 460px); }
 }
 @media (min-width: 1024px) {
-  .hero-logo { width: min(34vw, 44vh, 430px); width: min(34vw, 44svh, 430px); }
-  .hero-logo > div { transform: scale(2); transform-origin: center; }
+  .hero-logo { width: min(40vw, 56vh, 520px); width: min(40vw, 56svh, 520px); }
 }
 
 /* Legal pages: readable when printed or saved as PDF. */

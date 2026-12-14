@@ -20,7 +20,6 @@ import Image from 'next/image';
 
 import { useAuth } from '@/context/AuthContext';
 import LazyVideo from '@/components/LazyVideo';
-import LottiePlayer from '@/components/LottiePlayer';
 import StageVideo from '@/components/StageVideo';
 
 const R2_BASE = 'https://assets.kadamproduction.in';
@@ -359,9 +358,10 @@ export default function HomePage() {
           {/* Layer 3: Split Hero Content (Text Left, Lottie Right) */}
           <div className="relative z-10 shell grid grid-cols-1 md:grid-cols-12 gap-1 md:gap-8 lg:gap-12 items-center pt-2 md:pt-0">
             
-            {/* Right Side: Circular metallic logo Lottie player (First on mobile via order class) */}
-            <div className="md:col-span-5 order-first md:order-last flex items-center justify-center relative aspect-square hero-logo mx-auto">
-              <LottiePlayer src="/Logo.json" className="w-full h-full flex items-center justify-center" />
+            {/* Right Side: the original transparent logo, big and centred (first on mobile) */}
+            <div className="md:col-span-5 order-first md:order-last flex items-center justify-center relative hero-logo mx-auto">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo.png" alt="Kadam Production" width={1024} height={1024} />
             </div>
 
             {/* Left Side: Headlines (Last on mobile, centered text) */}
