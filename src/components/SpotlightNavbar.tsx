@@ -210,11 +210,11 @@ export default function SpotlightNavbar() {
           >
             {/* Brand Logo inside mobile menu (Top Left) */}
             <div className="absolute top-5 left-5 flex items-center gap-3">
-              <div className="logo-small flex items-center justify-center flex-shrink-0">
+              <div className="w-10 h-10 flex items-center justify-center flex-shrink-0">
                 <img 
                   src="/logo.png" 
                   alt="Kadam Production Logo" 
-                  className="logo-small object-contain"
+                  className="w-full h-full object-contain"
                 />
               </div>
               <span 

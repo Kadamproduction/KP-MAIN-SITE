@@ -33,7 +33,7 @@ export default function LegalShell({
                   alt="Kadam Production logo"
                   width={44}
                   height={44}
-                  className="logo-small shrink-0 object-contain"
+                  className="h-11 w-11 shrink-0 object-contain"
                 />
                 <span className="text-sm font-semibold tracking-tight text-white">Kadam Production</span>
               </Link>

@@ -73,11 +73,11 @@ export default function Footer() {
         {/* Brand Description */}
         <div className="space-y-6 text-center lg:text-left">
           <Link href="/" className="flex items-center justify-center gap-3 group lg:justify-start">
-            <div className="logo-small flex items-center justify-center flex-shrink-0">
+            <div className="w-16 h-16 flex items-center justify-center flex-shrink-0">
               <img 
                 src="/logo.png" 
                 alt="Kadam Production Logo" 
-                className="logo-small object-contain"
+                className="w-full h-full object-contain"
               />
             </div>
             <div>

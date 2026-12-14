@@ -81,21 +81,12 @@ h1, h2, h3, h4, h5, h6, .hero-heading {
 }
 
 /* Brand mark: the original square transparent artwork, shown big and
-   centred. One shared big size in every big spot (hero, splash, sign-in):
-   min(50vw, 50svh, 300px) at every screen width. The 300px cap keeps the
-   hero copy space and fits the sign-in card on phones; 50vw/50svh keep
-   small screens free of overflow. vh declared first as a fallback. */
-.logo-big {
-  width: min(50vw, 50vh, 300px);
-  width: min(50vw, 50svh, 300px);
-  height: auto;
-  margin-inline: auto;
-  display: block;
-  object-fit: contain;
-}
+   centred. Tied to the viewport (not fixed px) so it never overflows:
+   phones get min(70vw, 420px), larger screens scale up capped by height
+   so the hero copy always keeps its space. vh declared first as fallback.
+   (Prior rule restored from commit ed163b8.) */
 .hero-logo {
-  width: min(50vw, 50vh, 300px);
-  width: min(50vw, 50svh, 300px);
+  width: min(70vw, 420px);
   margin-inline: auto;
 }
 .hero-logo img {
@@ -104,14 +95,11 @@ h1, h2, h3, h4, h5, h6, .hero-heading {
   height: auto;
   margin-inline: auto;
 }
-/* Small brand slots share one size everywhere: 44px. Header, footer,
-   legal pages and the menu chip all use this fixed size on every screen,
-   centred in their slot, square and transparent. */
-.logo-small {
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
-  display: block;
+@media (min-width: 768px) {
+  .hero-logo { width: min(42vw, 52vh, 460px); width: min(42vw, 52svh, 460px); }
+}
+@media (min-width: 1024px) {
+  .hero-logo { width: min(40vw, 56vh, 520px); width: min(40vw, 56svh, 520px); }
 }
 
 /* Legal pages: readable when printed or saved as PDF. */
