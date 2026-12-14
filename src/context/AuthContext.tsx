@@ -51,12 +51,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       try {
-        const sessionRes = await fetch('/api/admin/session', { cache: 'no-store' });
-        if (sessionRes.ok) {
-          const data = await sessionRes.json();
-          if (data?.authenticated && data?.user) {
-            setUser(data.user);
-            setToken('cookie-session');
+        // Only the legacy /admin area needs this probe. Public pages must not
+        // call it: an anonymous visitor always gets 401 and a console error.
+        if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
+          const sessionRes = await fetch('/api/admin/session', { cache: 'no-store' });
+          if (sessionRes.ok) {
+            const data = await sessionRes.json();
+            if (data?.authenticated && data?.user) {
+              setUser(data.user);
+              setToken('cookie-session');
+            }
           }
         }
       } catch (err) {
