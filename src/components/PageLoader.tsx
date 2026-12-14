@@ -46,7 +46,7 @@ export default function PageLoader({ onComplete, isReady }: PageLoaderProps) {
                 {showLogo && (
                   <div className="flex flex-col items-center gap-6 pointer-events-auto">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/logo.png" alt="" width={1024} height={1024} className="h-36 w-36 sm:h-44 sm:w-44 object-contain" />
+                    <img src="/logo.png" alt="" width={1024} height={1024} className="logo-big object-contain" />
                     {/* Glowing staggered letter reveal */}
                     <motion.div
                       className="flex flex-row justify-center whitespace-nowrap overflow-visible"

@@ -917,7 +917,7 @@ export function AdminDashboard() {
       {/* MOBILE HEADER BAR */}
       <div className="md:hidden w-full h-16 border-b border-white/10 bg-zinc-950 flex items-center justify-between px-6 z-30">
         <div className="flex items-center gap-2">
-          <img src="/logo.png" alt="Kadam Production Logo" className="w-8 h-8 object-contain" />
+          <img src="/logo.png" alt="Kadam Production Logo" className="logo-small object-contain" />
           <span className="font-bold text-sm tracking-wider text-white">ADMIN PANEL</span>
         </div>
         <button
@@ -938,7 +938,7 @@ export function AdminDashboard() {
             <img 
               src="/logo.png" 
               alt="Kadam Production Logo" 
-              className="w-16 h-16 object-contain flex-shrink-0"
+              className="logo-small object-contain flex-shrink-0"
             />
             <div>
               <h2 className="font-bold text-sm tracking-wide text-white leading-none">ADMIN PANEL</h2>
