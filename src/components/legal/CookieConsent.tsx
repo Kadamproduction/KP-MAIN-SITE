@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Cookie, X } from "lucide-react";
 import {
@@ -15,6 +15,7 @@ export default function CookieConsent() {
   const [banner, setBanner] = useState(false);
   const [panel, setPanel] = useState(false);
   const [external, setExternal] = useState(false);
+  const bannerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const record = readConsent();
@@ -39,12 +40,35 @@ export default function CookieConsent() {
     setPanel(false);
   }, []);
 
+  // The notice is fixed at the bottom. Publish its height so the page reserves
+  // the same room and the footer never sits under it permanently.
+  useEffect(() => {
+    const root = document.documentElement;
+    const el = bannerRef.current;
+    if (!banner || !el) {
+      root.style.removeProperty("--kp-cookie-h");
+      return;
+    }
+    const apply = () => root.style.setProperty("--kp-cookie-h", `${Math.ceil(el.getBoundingClientRect().height)}px`);
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(el);
+    window.addEventListener("resize", apply);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", apply);
+      root.style.removeProperty("--kp-cookie-h");
+    };
+  }, [banner]);
+
   if (!ready) return null;
 
   return (
     <>
       {banner && (
         <div
+          ref={bannerRef}
+          data-cookie-notice
           role="region"
           aria-label="Cookie notice"
           className="fixed inset-x-0 bottom-0 z-[9000] border-t border-white/10 bg-[#08080a]/98 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 shadow-[0_-20px_60px_rgba(0,0,0,0.6)] backdrop-blur-md print:hidden"

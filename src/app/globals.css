@@ -20,6 +20,12 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* The cookie notice is fixed at the bottom. Reserve its measured height so the
+   footer's last row can scroll clear of it. */
+body:has([data-cookie-notice]) {
+  padding-bottom: var(--kp-cookie-h, 0px);
+}
+
 /* Fluid page width. One system for every page: the content grows with the
    viewport up to 1600px, and the side gutter grows with it too. This replaces
    the old fixed 1280px column that left wide empty bands on big monitors. */
