@@ -7,7 +7,7 @@ import {
   Phone, Mail, MapPin, Clock, ArrowUpRight, ChevronDown 
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { GOOGLE_MAPS_PLACE_URL } from '@/lib/siteLinks';
+import { APP_LOGIN_URL, GOOGLE_MAPS_PLACE_URL } from '@/lib/siteLinks';
 import { BUSINESS, LEGAL_LINKS } from '@/lib/legal';
 import { CookieSettingsButton } from '@/components/legal/CookieConsent';
 
@@ -130,6 +130,15 @@ export default function Footer() {
                 </Link>
               </li>
             ))}
+            <li>
+              <a
+                href={APP_LOGIN_URL}
+                className="text-sm text-zinc-400 hover:text-white transition-colors flex items-center gap-1 group"
+              >
+                Login
+                <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+              </a>
+            </li>
           </ul>
         </div>
 
