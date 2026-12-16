@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 import { vercelDb } from '@/utils/vercelDb';
-import { requireAdmin } from '@/lib/adminAuth';
+import { adminTokenFrom } from '@/lib/adminToken';
 import { assertSafeSmtpEndpoint, isValidEmail } from '@/lib/smtpSafety';
 
 function noStore(body: Record<string, unknown>, status = 200) {
@@ -10,7 +10,7 @@ function noStore(body: Record<string, unknown>, status = 200) {
 
 export async function POST(req: Request) {
   try {
-    const session = await requireAdmin(req);
+    const session = await adminTokenFrom(req);
     if (!session) return noStore({ error: 'Unauthorized.' }, 401);
 
     const { testEmail, smtp_host, smtp_port, smtp_user, smtp_pass, from_email } = await req.json();
