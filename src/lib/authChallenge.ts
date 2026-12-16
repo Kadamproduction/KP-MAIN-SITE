@@ -15,6 +15,7 @@ type ChallengeRecord = {
   ipHash: string;
   sid: string;
   difficulty: number;
+  fresh: boolean;
 };
 type FailureEntry = { count: number; firstAt: number; lastAt: number; lockedUntil?: number };
 type ChallengeSession = { firstSeen: number; exp: number };
@@ -254,7 +255,8 @@ export async function issueChallenge(request: Request, scope: ChallengeScope, ac
   const sid = existingSid || crypto.randomBytes(16).toString('hex');
   return update((state) => {
     const session = state.sessions[sid];
-    const firstSeen = session && session.exp > now ? session.firstSeen : now;
+    const fresh = !(session && session.exp > now);
+    const firstSeen = fresh ? now : session.firstSeen;
     state.sessions[sid] = { firstSeen, exp: now + SESSION_TTL_MS };
 
     const keys = failureKeys(scope, ip, account);
@@ -273,9 +275,10 @@ export async function issueChallenge(request: Request, scope: ChallengeScope, ac
       ipHash: hashIp(ip),
       sid,
       difficulty,
+      fresh,
     };
     state.challenges[jti] = record;
-    const payload = b64url(JSON.stringify({ jti, scope, acct: record.accountHash, ip: record.ipHash, sid, iat: now, firstSeen, exp, difficulty }));
+    const payload = b64url(JSON.stringify({ jti, scope, acct: record.accountHash, ip: record.ipHash, sid, iat: now, firstSeen, exp, difficulty, fresh }));
     return { token: `${payload}.${signPayload(payload)}`, difficulty, expiresAt: exp, minFillMs: MIN_FILL_MS, sid };
   });
 }
@@ -314,7 +317,7 @@ export async function verifyChallenge(
     const [payload, sig, extra] = token.split('.');
     if (!payload || !sig || extra) return { ok: false };
     if (!safeEqual(sig, signPayload(payload))) return { ok: false };
-    let parsed: { jti?: string; scope?: string; acct?: string; ip?: string; sid?: string; iat?: number; firstSeen?: number; exp?: number; difficulty?: number };
+    let parsed: { jti?: string; scope?: string; acct?: string; ip?: string; sid?: string; iat?: number; firstSeen?: number; exp?: number; difficulty?: number; fresh?: boolean };
     try {
       parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
     } catch {
@@ -326,7 +329,7 @@ export async function verifyChallenge(
     if (parsed.acct !== hashAccount(account) || parsed.ip !== hashIp(ip) || parsed.sid !== sid) return { ok: false };
     if (typeof parsed.exp !== 'number' || parsed.exp <= now) return { ok: false };
     if (typeof parsed.iat !== 'number' || parsed.iat > now + 5000) return { ok: false };
-    if (typeof parsed.firstSeen !== 'number' || now - parsed.firstSeen < MIN_FILL_MS) return { ok: false };
+    if (typeof parsed.firstSeen !== 'number' || now - parsed.firstSeen < MIN_FILL_MS || parsed.fresh === true) return { ok: false };
     if (typeof parsed.difficulty !== 'number' || parsed.difficulty < 0 || parsed.difficulty > 18) return { ok: false };
 
     // Consume the challenge first so a token can never be replayed, even when
