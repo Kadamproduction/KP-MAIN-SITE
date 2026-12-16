@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { vercelDb } from '@/utils/vercelDb';
 import { hashPassword, validatePassword, verifyPassword } from '@/utils/crypto';
 import { handleRoute } from '@/lib/api';
+import { logger } from '@/lib/logger';
 
 const MAX_OTP_ATTEMPTS = 5;
 const WINDOW_MS = 15 * 60 * 1000;
@@ -81,8 +82,11 @@ async function handlePost(request: Request) {
   credentials.resetCount = 0;
   credentials.resetPeriodStart = null;
   credentials.lastOtpSentAt = null;
+  // Rotate the session version so every older cookie is invalidated.
+  credentials.sessionVersion = (credentials.sessionVersion || 0) + 1;
 
   await vercelDb.setCredentials(credentials);
+  logger.info('admin password reset completed', { event: 'admin_password_reset' });
 
   return NextResponse.json(
     { success: true, message: 'Admin credentials updated successfully.' },

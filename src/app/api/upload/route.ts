@@ -1,7 +1,7 @@
 import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { s3 } from '@/utils/s3';
 import { NextResponse } from 'next/server';
-import { adminTokenFrom } from '@/lib/adminToken';
+import { requireAdmin } from '@/lib/adminAuth';
 import { config } from '@/lib/config';
 import { handleRoute } from '@/lib/api';
 import sharp from 'sharp';
@@ -70,7 +70,7 @@ function isCompatible(extension: string, kind: ReturnType<typeof sniff>): boolea
 }
 
 async function handlePost(request: Request): Promise<NextResponse> {
-  const session = await adminTokenFrom(request);
+  const session = await requireAdmin(request);
   if (!session) {
     return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
   }
@@ -204,6 +204,7 @@ async function handlePost(request: Request): Promise<NextResponse> {
         Key: objectKey,
         Body: buffer,
         ContentType: contentType,
+        ContentDisposition: 'inline',
         CacheControl: 'public, max-age=31536000, immutable',
       })
     );

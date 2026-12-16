@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
-import { adminTokenFrom } from '@/lib/adminToken';
+import { requireAdmin } from '@/lib/adminAuth';
 import { vercelDb } from '@/utils/vercelDb';
 import { handleRoute } from '@/lib/api';
 
 async function handleGet(request: Request) {
-  const session = await adminTokenFrom(request);
+  const session = await requireAdmin(request);
   if (!session) {
     return NextResponse.json(
       { authenticated: false },

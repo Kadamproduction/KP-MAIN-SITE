@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { vercelDb } from '@/utils/vercelDb';
 import { constantTimeCompare, hashPassword, validatePassword } from '@/utils/crypto';
 import { handleRoute } from '@/lib/api';
+import { logger } from '@/lib/logger';
 
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_REQUESTS = 5;
@@ -55,7 +56,9 @@ async function handlePost(request: Request) {
   credentials.resetTokenExpiry = null;
   credentials.resetCount = 0;
   credentials.resetPeriodStart = null;
+  credentials.sessionVersion = (credentials.sessionVersion || 0) + 1;
   await vercelDb.setCredentials(credentials);
+  logger.info('admin password recovered', { event: 'admin_password_recovery' });
 
   return NextResponse.json(
     { success: true, message: 'Password updated successfully.' },

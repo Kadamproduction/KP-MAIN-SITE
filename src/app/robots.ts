@@ -5,8 +5,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
-        allow: '/',
-        disallow: ['/admin', '/admin/', '/api/'],
+        allow: ['/', '/.well-known/'],
+        disallow: ['/admin', '/admin/', '/api/', '/login', '/reset-password'],
       },
     ],
     sitemap: 'https://www.kadamproduction.in/sitemap.xml',

@@ -53,6 +53,7 @@ export interface AdminCredentials {
   lastOtpSentAt?: number | null;
   resetCount?: number;
   resetPeriodStart?: number | null;
+  sessionVersion?: number;
 }
 
 const DEFAULT_SETTINGS: SiteSettings = {
@@ -70,7 +71,8 @@ const DEFAULT_CREDENTIALS: AdminCredentials = {
   resetToken: null,
   resetTokenExpiry: null,
   resetCount: 0,
-  resetPeriodStart: null
+  resetPeriodStart: null,
+  sessionVersion: 0
 };
 
 const DEFAULT_IMAGES: DBImage[] = [

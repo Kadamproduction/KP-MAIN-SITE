@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { vercelDb } from '@/utils/vercelDb';
-import { adminTokenFrom } from '@/lib/adminToken';
+import { requireAdmin } from '@/lib/adminAuth';
 import { DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { s3 } from '@/utils/s3';
 import { config } from '@/lib/config';
@@ -27,7 +27,7 @@ async function deleteFromR2(url: string) {
 async function handlePost(request: Request) {
   // The browser can no longer read the signed cookie, so authorization comes
   // only from the HttpOnly cookie (or an explicit Bearer header).
-  const session = await adminTokenFrom(request);
+  const session = await requireAdmin(request);
   if (!session) {
     return NextResponse.json(
       { error: 'Unauthorized. Please log in again.' },

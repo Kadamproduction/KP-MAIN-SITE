@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { vercelDb } from '@/utils/vercelDb';
-import { adminTokenFrom } from '@/lib/adminToken';
+import { requireAdmin } from '@/lib/adminAuth';
 import { handleRoute } from '@/lib/api';
 
 async function handleGet(request: Request) {
-  const session = await adminTokenFrom(request);
+  const session = await requireAdmin(request);
   if (!session) {
     return NextResponse.json(
       { error: 'Unauthorized. Please log in again.' },

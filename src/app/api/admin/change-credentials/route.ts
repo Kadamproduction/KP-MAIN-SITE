@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
-import { adminTokenFrom } from '@/lib/adminToken';
+import { requireAdmin } from '@/lib/adminAuth';
 import { vercelDb } from '@/utils/vercelDb';
 import { hashPassword, validatePassword, verifyPassword } from '@/utils/crypto';
 import { handleRoute } from '@/lib/api';
+import { logger } from '@/lib/logger';
 
 const MAX_OTP_ATTEMPTS = 5;
 const USERNAME_RE = /^[A-Za-z0-9._@+-]{3,64}$/;
@@ -12,7 +13,7 @@ function badRequest(error: string, status = 400) {
 }
 
 async function handlePost(request: Request) {
-  const session = await adminTokenFrom(request);
+  const session = await requireAdmin(request);
   if (!session) return badRequest('Unauthorized. Please log in again.', 401);
 
   const body = await request.json().catch(() => ({}));
@@ -59,8 +60,11 @@ async function handlePost(request: Request) {
   credentials.passwordHash = hashPassword(newPassword);
   credentials.resetCount = 0;
   credentials.resetPeriodStart = null;
+  // Rotate the session version so every older cookie is invalidated.
+  credentials.sessionVersion = (credentials.sessionVersion || 0) + 1;
 
   await vercelDb.setCredentials(credentials);
+  logger.info('admin credentials changed', { event: 'admin_credentials_change' });
 
   return NextResponse.json(
     { success: true },

@@ -46,11 +46,8 @@ export default function PageLoader({ onComplete, isReady }: PageLoaderProps) {
               <AnimatePresence>
                 {showLogo && (
                   <div className="flex flex-col items-center gap-6 pointer-events-auto">
-                    {/* Inline size rule: the logo box is the right size from the
-                        first paint, before the stylesheet arrives, so the
-                        1024px artwork never flashes big and then shrinks.
-                        Same final sizes as before: 144px, 176px from 640px. */}
-                    <style>{`.kp-splash-logo{width:144px;height:144px;flex:none}.kp-splash-logo img{display:block;width:100%;height:100%;object-fit:contain}@media (min-width:640px){.kp-splash-logo{width:176px;height:176px}}`}</style>
+                    {/* Size rule lives in globals.css so no inline style block
+                        is needed under the nonce-based CSP. */}
                     <div className="kp-splash-logo">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src="/logo.png" alt="" width={176} height={176} />

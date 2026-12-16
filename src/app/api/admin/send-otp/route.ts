@@ -3,14 +3,14 @@ import nodemailer from 'nodemailer';
 import crypto from 'crypto';
 import { vercelDb } from '@/utils/vercelDb';
 import { hashPassword } from '@/utils/crypto';
-import { adminTokenFrom } from '@/lib/adminToken';
+import { requireAdmin } from '@/lib/adminAuth';
 import { assertSafeSmtpEndpoint, isValidEmail } from '@/lib/smtpSafety';
 import { handleRoute } from '@/lib/api';
 
 const OTP_COOLDOWN_MS = 60 * 1000;
 
 async function handlePost(req: Request) {
-  const session = await adminTokenFrom(req);
+  const session = await requireAdmin(req);
   if (!session) {
     return NextResponse.json(
       { error: 'Unauthorized.' },

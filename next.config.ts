@@ -1,27 +1,9 @@
 import type { NextConfig } from 'next';
 
-const r2PublicUrl = process.env.R2_PUBLIC_URL || 'https://assets.kadamproduction.in';
-const isDev = process.env.NODE_ENV !== 'production';
-
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https:",
-  `media-src 'self' blob: ${r2PublicUrl} https://pub-fae002ea80ad4682b9a9920a6ba1bcd3.r2.dev`,
-  "font-src 'self' data:",
-  `connect-src 'self' ${r2PublicUrl}${isDev ? ' ws: wss:' : ''}`,
-  "worker-src 'self' blob:",
-  "manifest-src 'self'",
-  "object-src 'none'",
-  "frame-src https://maps.google.com https://www.google.com",
-  "frame-ancestors 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  ...(isDev ? [] : ['upgrade-insecure-requests']),
-].join('; ');
+const r2PublicUrl = (process.env.R2_PUBLIC_URL || 'https://assets.kadamproduction.in').replace(/\/+$/, '');
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   images: {
     remotePatterns: [
       {
@@ -44,9 +26,22 @@ const nextConfig: NextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
-          { key: 'Permissions-Policy', value: 'camera=(), geolocation=(), microphone=(), payment=(), usb=()' },
-          { key: 'Content-Security-Policy', value: contentSecurityPolicy },
+          { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
+          {
+            key: 'Permissions-Policy',
+            value:
+              'camera=(), geolocation=(), microphone=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=(), midi=(), serial=(), bluetooth=(), display-capture=(), fullscreen=(self), autoplay=(self), encrypted-media=(self), picture-in-picture=(self), clipboard-read=(), clipboard-write=(self)',
+          },
+          { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+          { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
+          { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
+        ],
+      },
+      {
+        source: '/.well-known/security.txt',
+        headers: [
+          { key: 'Content-Type', value: 'text/plain; charset=utf-8' },
+          { key: 'Cache-Control', value: 'public, max-age=3600' },
         ],
       },
       {
@@ -64,6 +59,10 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
+      {
+        source: '/security.txt',
+        destination: '/.well-known/security.txt',
+      },
       {
         source: '/images/:path*',
         destination: `${r2PublicUrl}/images/:path*`,

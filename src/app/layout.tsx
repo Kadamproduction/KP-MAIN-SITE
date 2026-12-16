@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
+import { connection } from 'next/server';
 import { Space_Grotesk, Lora, Courier_Prime, Gloock } from 'next/font/google';
 import './globals.css';
 
@@ -74,11 +76,15 @@ export const metadata: Metadata = {
 import { AuthProvider } from '@/context/AuthContext';
 import CookieConsent from '@/components/legal/CookieConsent';
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Reading request headers makes every page render per request, so the CSP
+  // nonce set by middleware is fresh for every response.
+  await connection();
+  await headers();
   return (
     <html lang="en" className={`${spaceGrotesk.variable} ${lora.variable} ${courierPrime.variable} ${gloock.variable} dark h-full antialiased`}>
       <head>
