@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
+import Image from '@/components/KpImage';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export interface VibeItem {
@@ -18,15 +18,18 @@ const AUTOPLAY_MS = 4000;
  * The track holds the set twice, so the next card is always ready at the right
  * edge. When the first copy runs out, the track jumps back to the real first
  * card with the transition switched off: the loop has no visible seam.
+ *
+ * Motion is written through the CSSOM from a ref, not a React style prop, so
+ * the server renders no inline style attribute under the nonce CSP.
  */
 export default function VibeCarousel({ items }: { items: VibeItem[] }) {
   const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const indexRef = useRef(0);
   const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [index, setIndex] = useState(0);
   const [step, setStep] = useState(0);
-  const [visible, setVisible] = useState(2);
   const [animate, setAnimate] = useState(true);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -46,13 +49,13 @@ export default function VibeCarousel({ items }: { items: VibeItem[] }) {
     return () => query.removeEventListener('change', sync);
   }, []);
 
-  // Cards per view: two on large screens, one below that.
+  // Card width comes from responsive CSS classes; here we only measure one
+  // card plus the gap so the next slide lands exactly.
   useEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport) return;
 
     const measure = () => {
-      setVisible(window.innerWidth >= 1024 ? 2 : 1);
       const card = viewport.querySelector<HTMLElement>('[data-vibe-card]');
       if (card) setStep(card.offsetWidth + GAP);
     };
@@ -67,14 +70,20 @@ export default function VibeCarousel({ items }: { items: VibeItem[] }) {
     };
   }, [count]);
 
+  // Apply the track transform through the CSSOM. No style attribute is written
+  // in the server HTML.
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    track.style.transform = `translate3d(-${index * step}px, 0, 0)`;
+  }, [index, step]);
+
   const next = useCallback(() => {
     setIndex((current) => current + 1);
   }, []);
 
   const prev = useCallback(() => {
     if (indexRef.current === 0) {
-      // Step back past the start: jump to the copy of the last card, then
-      // slide one card left in the same frame so the motion still reads.
       setAnimate(false);
       setIndex(count);
       requestAnimationFrame(() => {
@@ -136,6 +145,7 @@ export default function VibeCarousel({ items }: { items: VibeItem[] }) {
   if (count === 0) return null;
 
   const track = [...items, ...items];
+  const noMotion = !animate || reducedMotion;
 
   return (
     <div>
@@ -148,12 +158,8 @@ export default function VibeCarousel({ items }: { items: VibeItem[] }) {
         onTouchEnd={onTouchEnd}
       >
         <div
-          className="flex gap-6"
-          style={{
-            transform: `translate3d(-${index * step}px, 0, 0)`,
-            transition: animate && !reducedMotion ? 'transform 650ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none',
-            willChange: 'transform',
-          }}
+          ref={trackRef}
+          className={`kp-vibe-track flex gap-6${noMotion ? ' kp-no-transition' : ''}`}
           onTransitionEnd={handleTransitionEnd}
         >
           {track.map((item, i) => (
@@ -161,8 +167,7 @@ export default function VibeCarousel({ items }: { items: VibeItem[] }) {
               key={`${item.title}-${i}`}
               data-vibe-card
               aria-hidden={i >= count}
-              className="flex-shrink-0 rounded-3xl overflow-hidden relative border border-white/5 bg-zinc-950/40 shadow-lg"
-              style={{ width: `calc((100% - ${(visible - 1) * GAP}px) / ${visible})` }}
+              className="kp-vibe-card w-full lg:w-[calc((100%-24px)/2)] flex-shrink-0 rounded-3xl overflow-hidden relative border border-white/5 bg-zinc-950/40 shadow-lg"
             >
               <div className="relative w-full aspect-[3/4]">
                 <Image
@@ -174,10 +179,7 @@ export default function VibeCarousel({ items }: { items: VibeItem[] }) {
                 />
               </div>
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent pointer-events-none" />
-              <span
-                className="absolute bottom-6 left-6 right-6 text-white font-normal tracking-widest text-sm uppercase"
-                style={{ fontFamily: 'Space Grotesk, sans-serif' }}
-              >
+              <span className="absolute bottom-6 left-6 right-6 text-white font-normal tracking-widest text-sm uppercase">
                 {item.title}
               </span>
             </div>

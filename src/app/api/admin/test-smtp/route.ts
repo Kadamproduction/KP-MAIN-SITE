@@ -1,8 +1,15 @@
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 import { vercelDb } from '@/utils/vercelDb';
-import { adminTokenFrom } from '@/lib/adminToken';
+import { requireAdmin } from '@/lib/adminAuth';
 import { assertSafeSmtpEndpoint, isValidEmail } from '@/lib/smtpSafety';
+import {
+  checkOtpSendCaps,
+  clientIp,
+  consumeChallengeFailureRate,
+  recordOtpSend,
+  verifyChallenge,
+} from '@/lib/authChallenge';
 
 function noStore(body: Record<string, unknown>, status = 200) {
   return NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -10,10 +17,28 @@ function noStore(body: Record<string, unknown>, status = 200) {
 
 export async function POST(req: Request) {
   try {
-    const session = await adminTokenFrom(req);
+    const session = await requireAdmin(req);
     if (!session) return noStore({ error: 'Unauthorized.' }, 401);
 
-    const { testEmail, smtp_host, smtp_port, smtp_user, smtp_pass, from_email } = await req.json();
+    const body = await req.json();
+    const { testEmail, smtp_host, smtp_port, smtp_user, smtp_pass, from_email } = body || {};
+    const challenge = await verifyChallenge(req, 'test_smtp', 'admin-session', {
+      token: body?.challengeToken,
+      nonce: body?.challengeNonce,
+      honeypot: body?.website,
+    });
+    if (!challenge.ok) {
+      await consumeChallengeFailureRate(req, 'test_smtp', 'admin-session').catch(() => null);
+      return noStore({ error: 'Security check failed. Please reload the page and try again.' }, 400);
+    }
+    const ip = clientIp(req);
+    const caps = await checkOtpSendCaps('test_smtp', ip, session.u, testEmail || session.u);
+    if (!caps.allowed) {
+      return NextResponse.json(
+        { error: 'Too many test email requests. Please wait and try again.' },
+        { status: 429, headers: { 'Cache-Control': 'no-store', 'Retry-After': String(caps.retryAfterSec) } }
+      );
+    }
 
     if (!isValidEmail(testEmail)) {
       return noStore({ error: 'Please provide a valid recipient test email address.' }, 400);
@@ -41,6 +66,7 @@ export async function POST(req: Request) {
       return noStore({ error: 'That SMTP host or port is not allowed.' }, 400);
     }
 
+    await recordOtpSend('test_smtp', ip, session.u, testEmail || session.u);
     const transporter = nodemailer.createTransport({
       host: endpoint.host,
       port: endpoint.port,

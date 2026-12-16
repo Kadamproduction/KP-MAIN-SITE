@@ -42,6 +42,7 @@ import type {
   SiteSettings,
 } from './types';
 import { ADMIN_CATEGORIES } from './types';
+import { prefetchChallengeSession } from "@/lib/clientChallenge";
 import {
   changeAdminCredentials,
   fetchAdminCredentials,
@@ -55,6 +56,10 @@ import {
 
 export function AdminDashboard() {
   const router = useRouter();
+
+  useEffect(() => {
+    void prefetchChallengeSession();
+  }, []);
   const { user, token, loading: authLoading, logout } = useAuth();
 
   // Navigation tabs state
@@ -1564,10 +1569,7 @@ export function AdminDashboard() {
               {signatures.map((s, idx) => (
                 <div 
                   key={s.id} 
-                  className="p-6 rounded-3xl border border-white/5 bg-zinc-900/30 space-y-6"
-                  style={{
-                    boxShadow: '0 0 30px rgba(0,0,0,0.2)'
-                  }}
+                  className="p-6 rounded-3xl border border-white/5 bg-zinc-900/30 space-y-6 shadow-[0_0_30px_rgba(0,0,0,0.2)]"
                 >
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-white/5 pb-4">
                     <div className="flex items-center gap-3">

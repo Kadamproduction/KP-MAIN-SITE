@@ -13,13 +13,12 @@ const ALLOWED_ORIGINS = new Set([
   'https://kadamproduction.in',
   'https://app.kadamproduction.in',
 ]);
-const R2_DEV_URL = 'https://pub-fae002ea80ad4682b9a9920a6ba1bcd3.r2.dev';
 const isDev = process.env.NODE_ENV !== 'production';
 
 function mediaOrigins(): string {
+  // Only the branded asset host is allowed. Raw storage origins stay out of CSP.
   const publicUrl = (process.env.R2_PUBLIC_URL || 'https://assets.kadamproduction.in').replace(/\/+$/, '');
-  const origins = Array.from(new Set([publicUrl, R2_DEV_URL])).filter(Boolean);
-  return origins.join(' ');
+  return publicUrl;
 }
 
 function makeNonce(): string {
@@ -37,7 +36,7 @@ function buildCsp(nonce: string): string {
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`,
     "style-src 'self'",
     `style-src-elem 'self' 'nonce-${nonce}'`,
-    "style-src-attr 'unsafe-inline'",
+    "style-src-attr 'none'",
     `img-src 'self' data: blob: ${media}`,
     `media-src 'self' blob: ${media}`,
     "font-src 'self' data:",

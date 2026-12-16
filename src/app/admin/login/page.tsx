@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { Lock, Mail, AlertTriangle, ArrowRight, CheckCircle, X, Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import { getChallengePayload, prefetchChallengeSession } from '@/lib/clientChallenge';
 
 function normalizeUsername(value: string): string {
   return value
@@ -46,6 +47,11 @@ export default function AdminLoginPage() {
     router.prefetch('/admin');
   }, [router]);
 
+  useEffect(() => {
+    // Start the anonymous challenge session so normal first login is frictionless.
+    void prefetchChallengeSession();
+  }, []);
+
   const handleEmailPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
     e.preventDefault();
     setEmail(normalizeUsername(e.clipboardData.getData('text')));
@@ -64,12 +70,17 @@ export default function AdminLoginPage() {
     setErrorMsg(null);
 
     try {
+      const account = normalizeUsername(email);
+      const challenge = await getChallengePayload('login', account);
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email: normalizeUsername(email),
-          password
+          email: account,
+          password,
+          challengeToken: challenge.token,
+          challengeNonce: challenge.nonce,
+          website: challenge.honeypot
         })
       });
       const data = await res.json();
@@ -95,10 +106,17 @@ export default function AdminLoginPage() {
     setResetCodeSending(true);
     setForgotError(null);
     try {
+      const account = resetEmail.trim().toLowerCase();
+      const challenge = await getChallengePayload('reset', account);
       const res = await fetch('/api/auth/reset-request', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: resetEmail.trim() })
+        body: JSON.stringify({
+          email: resetEmail.trim(),
+          challengeToken: challenge.token,
+          challengeNonce: challenge.nonce,
+          website: challenge.honeypot
+        })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Could not request a reset code.');
@@ -133,13 +151,18 @@ export default function AdminLoginPage() {
     setForgotSuccess(false);
 
     try {
+      const account = resetEmail.trim().toLowerCase();
+      const challenge = await getChallengePayload('reset_confirm', account);
       const res = await fetch('/api/auth/reset-confirm', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           otp: resetOtp.trim(),
-          newUsername: resetEmail.trim().toLowerCase(),
-          newPassword
+          newUsername: account,
+          newPassword,
+          challengeToken: challenge.token,
+          challengeNonce: challenge.nonce,
+          website: challenge.honeypot
         })
       });
       const data = await res.json();
@@ -228,6 +251,10 @@ export default function AdminLoginPage() {
             <form onSubmit={handleLogin} className="space-y-5">
               <div>
                 <label htmlFor="admin-user" className={labelClass}>Username or email</label>
+                <div className="hidden" aria-hidden="true">
+                  <label htmlFor="admin-website">Website</label>
+                  <input id="admin-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+                </div>
                 <div className="relative">
                   <input
                     id="admin-user"

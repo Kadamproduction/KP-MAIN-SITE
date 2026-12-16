@@ -1,9 +1,8 @@
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
-import { motion, useMotionValue, useTransform, useReducedMotion } from 'framer-motion';
 import LiveProjectButton from './LiveProjectButton';
-import Image from 'next/image';
+import Image from '@/components/KpImage';
 
 interface ProjectItem {
   id: string;
@@ -57,6 +56,19 @@ const projectsData: ProjectItem[] = [
   }
 ];
 
+const STACK_Z_CLASS = [
+  'kp-stack-z-0',
+  'kp-stack-z-1',
+  'kp-stack-z-2',
+  'kp-stack-z-3',
+  'kp-stack-z-4',
+  'kp-stack-z-5',
+  'kp-stack-z-6',
+  'kp-stack-z-7',
+  'kp-stack-z-8',
+  'kp-stack-z-9',
+];
+
 export default function ProjectsSection() {
   const [projects, setProjects] = useState<ProjectItem[]>(projectsData);
 
@@ -91,10 +103,7 @@ export default function ProjectsSection() {
   return (
     <section className="relative bg-[#0C0C0C] rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] -mt-10 sm:-mt-12 md:-mt-14 z-25 pt-12 pb-[10vh] gutter-x flex flex-col items-center">
       <div className="text-center max-w-2xl space-y-4 mb-6 md:mb-14 relative z-20">
-        <h2 
-          className="text-fluid-title font-normal uppercase tracking-wider text-white hero-heading"
-          style={{ fontFamily: 'Space Grotesk, sans-serif' }}
-        >
+        <h2 className="text-fluid-title font-normal uppercase tracking-wider text-white hero-heading">
           SIGNATURE PRODUCTIONS
         </h2>
         <p className="text-xs text-zinc-550 font-bold uppercase tracking-widest">Creating unforgettable atmospheres across different event genres</p>
@@ -123,12 +132,16 @@ interface CardWrapperProps {
 
 function CardWrapper({ project, index, totalCards }: CardWrapperProps) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const prefersReducedMotion = useReducedMotion();
-  const cover = useMotionValue(0);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const img1Ref = useRef<HTMLDivElement>(null);
+  const img2Ref = useRef<HTMLDivElement>(null);
+  const mainImgRef = useRef<HTMLDivElement>(null);
+  const veilRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   // How far the next card has slid over this one: 0 when it touches the bottom
-  // edge, 1 when it sits exactly on top. Read from the live DOM so the motion
-  // follows the real scroll position instead of a guessed range.
+  // edge, 1 when it sits exactly on top. Values are written through the CSSOM
+  // from refs, so the server never emits an inline style attribute.
   useEffect(() => {
     const card = cardRef.current;
     const next = card?.nextElementSibling as HTMLElement | null;
@@ -139,8 +152,29 @@ function CardWrapper({ project, index, totalCards }: CardWrapperProps) {
       frame = 0;
       const a = card.getBoundingClientRect();
       const b = next.getBoundingClientRect();
-      const progress = (a.bottom - b.top) / Math.max(1, a.height);
-      cover.set(Math.min(1, Math.max(0, progress)));
+      const progress = Math.min(1, Math.max(0, (a.bottom - b.top) / Math.max(1, a.height)));
+      const recede = index !== totalCards - 1 && !prefersReducedMotion;
+
+      const frameEl = frameRef.current;
+      if (frameEl) {
+        const scale = recede ? 1 - 0.04 * progress : 1;
+        const lift = recede ? -14 * progress : 0;
+        frameEl.style.transform = `translateY(${lift}px) scale(${scale})`;
+      }
+
+      const drift = prefersReducedMotion ? 0 : progress;
+      if (img1Ref.current) {
+        img1Ref.current.style.transform = `translateY(${-10 + 20 * drift}px) scale(1.08)`;
+      }
+      if (img2Ref.current) {
+        img2Ref.current.style.transform = `translateY(${8 - 16 * drift}px) scale(1.08)`;
+      }
+      if (mainImgRef.current) {
+        mainImgRef.current.style.transform = `translateY(${-14 + 28 * drift}px) scale(1.08)`;
+      }
+      if (veilRef.current) {
+        veilRef.current.style.opacity = recede ? String(0.4 * progress) : '0';
+      }
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(measure);
@@ -154,30 +188,16 @@ function CardWrapper({ project, index, totalCards }: CardWrapperProps) {
       window.removeEventListener('resize', schedule);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [cover]);
+  }, [index, totalCards, prefersReducedMotion]);
 
-  // Every card but the last recedes as the next one slides over it. This runs
-  // on phones too: only transforms are animated, so it stays smooth on cheap
-  // hardware. Visitors who ask for less motion get a plain static stack.
   const recede = index !== totalCards - 1 && !prefersReducedMotion;
-  const scale = useTransform(cover, [0, 1], recede ? [1, 0.96] : [1, 1]);
-  const lift = useTransform(cover, [0, 1], recede ? [0, -14] : [0, 0]);
-  const veil = useTransform(cover, [0, 1], recede ? [0, 0.4] : [0, 0]);
-
-  // Slow drift inside the image frames while the card is being covered.
-  const imgY = useTransform(cover, [0, 1], prefersReducedMotion ? [0, 0] : [-10, 10]);
-  const imgAltY = useTransform(cover, [0, 1], prefersReducedMotion ? [0, 0] : [8, -8]);
-  const mainY = useTransform(cover, [0, 1], prefersReducedMotion ? [0, 0] : [-14, 14]);
+  const zClass = STACK_Z_CLASS[Math.min(index, STACK_Z_CLASS.length - 1)] || 'kp-stack-z-0';
 
   return (
-    <div
-      ref={cardRef}
-      className="w-full sticky top-16 sm:top-20"
-      style={{ zIndex: index + 10 }}
-    >
-      <motion.div 
-        style={{ scale, y: lift, transformOrigin: 'top center' }}
-        className="w-full bg-[#0C0C0C] rounded-[30px] sm:rounded-[40px] md:rounded-[50px] border border-[#D7E2EA]/40 p-4 sm:p-6 md:p-8 flex flex-col justify-between shadow-2xl relative overflow-hidden"
+    <div ref={cardRef} className={`w-full sticky top-16 sm:top-20 ${zClass}`}>
+      <div
+        ref={frameRef}
+        className="kp-project-card w-full bg-[#0C0C0C] rounded-[30px] sm:rounded-[40px] md:rounded-[50px] border border-[#D7E2EA]/40 p-4 sm:p-6 md:p-8 flex flex-col justify-between shadow-2xl relative overflow-hidden origin-top"
       >
         {/* Top Row Layout */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[#D7E2EA]/10 pb-4 md:pb-6">
@@ -189,15 +209,12 @@ function CardWrapper({ project, index, totalCards }: CardWrapperProps) {
               <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-[#D7E2EA]/60 block mb-1">
                 {project.category}
               </span>
-              <h3 
-                className="text-lg sm:text-2xl font-black text-[#D7E2EA]"
-                style={{ fontFamily: 'Space Grotesk, sans-serif' }}
-              >
+              <h3 className="text-lg sm:text-2xl font-black text-[#D7E2EA]">
                 {project.name}
               </h3>
             </div>
           </div>
-          
+
           <LiveProjectButton />
         </div>
 
@@ -206,52 +223,66 @@ function CardWrapper({ project, index, totalCards }: CardWrapperProps) {
           {/* Left Column (40% width): 2 stacked images (Desktop only to prevent mobile cutoff) */}
           <div className="hidden md:flex md:col-span-4 flex-col gap-4 justify-between">
             <div className="relative w-full rounded-[20px] sm:rounded-[30px] overflow-hidden border border-white/5 shadow-md h-[140px] lg:h-[190px]">
-              <motion.div className="absolute inset-0" style={{ y: imgY, scale: 1.08 }}>
-                <Image 
-                  src={project.images.col1_img1} 
+              <div ref={img1Ref} className="kp-project-media absolute inset-0">
+                <Image
+                  src={project.images.col1_img1}
                   alt={`${project.name} preview 1`}
                   fill
                   sizes="(max-width: 768px) 100vw, 400px"
                   className="object-cover filter brightness-[0.9]"
                 />
-              </motion.div>
+              </div>
             </div>
-            
+
             <div className="relative w-full rounded-[20px] sm:rounded-[30px] overflow-hidden border border-white/5 shadow-md h-[180px] lg:h-[250px]">
-              <motion.div className="absolute inset-0" style={{ y: imgAltY, scale: 1.08 }}>
-                <Image 
-                  src={project.images.col1_img2} 
+              <div ref={img2Ref} className="kp-project-media absolute inset-0">
+                <Image
+                  src={project.images.col1_img2}
                   alt={`${project.name} preview 2`}
                   fill
                   sizes="(max-width: 768px) 100vw, 400px"
                   className="object-cover filter brightness-[0.9]"
                 />
-              </motion.div>
+              </div>
             </div>
           </div>
 
           {/* Right Column (60% width on desktop, 100% on mobile): 1 tall image */}
           <div className="col-span-1 md:col-span-6 relative rounded-[20px] sm:rounded-[30px] overflow-hidden border border-white/5 shadow-md min-h-[180px] sm:min-h-[220px] md:min-h-0 aspect-[16/10] md:aspect-auto">
-            <motion.div className="absolute inset-0" style={{ y: mainY, scale: 1.08 }}>
-              <Image 
-                src={project.images.col2_img} 
+            <div ref={mainImgRef} className="kp-project-media absolute inset-0">
+              <Image
+                src={project.images.col2_img}
                 alt={`${project.name} main cover`}
                 fill
                 sizes="(max-width: 768px) 100vw, 600px"
                 className="object-cover filter brightness-[0.9]"
               />
-            </motion.div>
+            </div>
           </div>
         </div>
 
         {recede && (
-          <motion.div
+          <div
+            ref={veilRef}
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-black"
-            style={{ opacity: veil }}
+            className="pointer-events-none absolute inset-0 bg-black opacity-0"
           />
         )}
-      </motion.div>
+      </div>
     </div>
   );
+}
+
+function usePrefersReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReduced(query.matches);
+    sync();
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, []);
+
+  return reduced;
 }

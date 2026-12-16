@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { motion } from 'framer-motion';
 import { 
   Music, Volume2, Lightbulb, Sliders, 
   Sparkles, Calendar, Check, ArrowRight,
@@ -13,7 +12,7 @@ import FlipText from '@/components/FlipText';
 import CursorFollower from '@/components/CursorFollower';
 import SpotlightNavbar from '@/components/SpotlightNavbar';
 import Footer from '@/components/Footer';
-import Image from 'next/image';
+import Image from '@/components/KpImage';
 import { useAuth } from '@/context/AuthContext';
 import Link from 'next/link';
 import { LEGAL_LINKS } from '@/lib/legal';
@@ -346,10 +345,7 @@ function ServicesContent() {
 
           {/* Titles */}
           <div className="relative z-10 text-center space-y-4 px-6">
-            <h1 
-              className="text-fluid-hero font-normal uppercase tracking-wider"
-              style={{ fontFamily: 'Space Grotesk, sans-serif' }}
-            >
+            <h1 className="text-fluid-hero font-normal uppercase tracking-wider">
               <span className="text-white mr-3">OUR</span>
               <span className="text-white hero-heading pb-1">
                 SERVICES
@@ -372,16 +368,9 @@ function ServicesContent() {
             {servicesData.map((service, idx) => {
               const Icon = service.icon;
               return (
-                <motion.div
+                <div
                   key={service.id}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true, margin: '-50px' }}
-                  transition={{ delay: idx * 0.05, duration: 0.5 }}
-                  className="w-[88vw] sm:w-[360px] md:w-[380px] lg:w-[400px] snap-start flex-shrink-0 group relative rounded-3xl overflow-hidden bg-zinc-900/40 border border-white/5 flex flex-col justify-between"
-                  style={{
-                    boxShadow: '0 0 30px rgba(255,255,255,0.02), inset 0 0 30px rgba(255,255,255,0.01)'
-                  }}
+                  className="kp-service-card w-[88vw] sm:w-[360px] md:w-[380px] lg:w-[400px] snap-start flex-shrink-0 group relative rounded-3xl overflow-hidden bg-zinc-900/40 border border-white/5 flex flex-col justify-between"
                 >
                   {/* Thumbnail area (aspect 4:5 Instagram Portrait size) */}
                   <div 
@@ -430,7 +419,7 @@ function ServicesContent() {
                   {/* Text Contents */}
                   <div className="p-8 flex-1 flex flex-col justify-between">
                     <div>
-                      <h3 className="text-lg font-bold text-white uppercase tracking-tight" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+                      <h3 className="text-lg font-bold text-white uppercase tracking-tight">
                         {service.title}
                       </h3>
                       <p className="text-[10px] font-extrabold uppercase tracking-wider mt-0.5 text-zinc-400">
@@ -469,13 +458,8 @@ function ServicesContent() {
                   </div>
 
                   {/* Background overlay glow on card hover */}
-                  <div 
-                    className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none rounded-3xl"
-                    style={{
-                      boxShadow: '0 0 50px rgba(255,255,255,0.1), inset 0 0 50px rgba(255,255,255,0.05)'
-                    }}
-                  />
-                </motion.div>
+                  <div className="kp-service-card-glow absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none rounded-3xl" />
+                </div>
               );
             })}
             <div className="w-6 flex-shrink-0" />

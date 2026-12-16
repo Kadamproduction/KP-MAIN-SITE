@@ -3,18 +3,48 @@ import nodemailer from 'nodemailer';
 import crypto from 'crypto';
 import { vercelDb } from '@/utils/vercelDb';
 import { hashPassword } from '@/utils/crypto';
-import { adminTokenFrom } from '@/lib/adminToken';
+import { requireAdmin } from '@/lib/adminAuth';
 import { assertSafeSmtpEndpoint, isValidEmail } from '@/lib/smtpSafety';
 import { handleRoute } from '@/lib/api';
+import {
+  checkOtpSendCaps,
+  checkThrottle,
+  clientIp,
+  consumeChallengeFailureRate,
+  recordFailure,
+  recordOtpSend,
+  verifyChallenge,
+} from '@/lib/authChallenge';
 
 const OTP_COOLDOWN_MS = 60 * 1000;
 
 async function handlePost(req: Request) {
-  const session = await adminTokenFrom(req);
+  const session = await requireAdmin(req);
   if (!session) {
     return NextResponse.json(
       { error: 'Unauthorized.' },
       { status: 401, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+  const ip = clientIp(req);
+  const body = await req.json().catch(() => ({}));
+  const challenge = await verifyChallenge(req, 'smtp_otp', 'admin-session', {
+    token: body.challengeToken,
+    nonce: body.challengeNonce,
+    honeypot: body.website,
+  });
+  if (!challenge.ok) {
+    await consumeChallengeFailureRate(req, 'smtp_otp', 'admin-session').catch(() => null);
+    return NextResponse.json(
+      { error: 'Security check failed. Please reload the page and try again.' },
+      { status: 400, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+  const gate = await checkThrottle('smtp_otp', ip, session.u);
+  if (!gate.allowed) {
+    return NextResponse.json(
+      { error: 'Too many requests. Please wait and try again.' },
+      { status: 429, headers: { 'Cache-Control': 'no-store', 'Retry-After': String(gate.retryAfterSec || 60) } }
     );
   }
 
@@ -28,6 +58,13 @@ async function handlePost(req: Request) {
 
   const settings = await vercelDb.getSettings();
   const recipientEmail = settings.from_email || settings.email;
+  const caps = await checkOtpSendCaps('smtp_otp', ip, session.u, recipientEmail || session.u);
+  if (!caps.allowed) {
+    return NextResponse.json(
+      { error: 'Too many verification code requests. Please wait and try again.' },
+      { status: 429, headers: { 'Cache-Control': 'no-store', 'Retry-After': String(caps.retryAfterSec) } }
+    );
+  }
   if (!isValidEmail(recipientEmail)) {
     return NextResponse.json(
       { error: 'A valid admin email address is not configured.' },
@@ -54,6 +91,7 @@ async function handlePost(req: Request) {
     );
   }
 
+  await recordOtpSend('smtp_otp', ip, session.u, recipientEmail || session.u);
   const otp = crypto.randomInt(100000, 1000000).toString();
   creds.otpCode = hashPassword(otp);
   creds.otpExpiry = Date.now() + 10 * 60 * 1000;
@@ -94,6 +132,7 @@ async function handlePost(req: Request) {
     creds.otpAttempts = 0;
     await vercelDb.setCredentials(creds);
     console.error('[admin/send-otp] delivery failed', err instanceof Error ? err.name : 'unknown');
+    await recordFailure('smtp_otp', ip, session.u).catch(() => null);
     return NextResponse.json(
       { error: 'Could not send the verification email. Please check the SMTP settings.' },
       { status: 502, headers: { 'Cache-Control': 'no-store' } }

@@ -9,22 +9,17 @@ import {
   signAdminToken,
 } from '@/lib/adminToken';
 import {
-  checkLoginAllowed,
-  clearLoginFailures,
-  recordLoginFailure,
-} from '@/lib/loginGuard';
+  checkThrottle,
+  clearFailures,
+  clientIp,
+  consumeChallengeFailureRate,
+  recordFailure,
+  verifyChallenge,
+} from '@/lib/authChallenge';
 import { logger } from '@/lib/logger';
 
 // Valid scrypt salt:hash shape used to equalize timing for unknown accounts.
 const DUMMY_HASH = `${'0'.repeat(32)}:${'0'.repeat(128)}`;
-
-function clientIp(request: Request): string {
-  return (
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip') ||
-    'unknown'
-  );
-}
 
 // Usernames are normalized, but passwords are always compared exactly as the
 // admin typed them. Stripping quotes/whitespace silently changed credentials.
@@ -62,8 +57,27 @@ export async function POST(request: Request) {
       return noStore({ error: 'Invalid login credentials.' }, 400);
     }
 
-    // Per-IP and per-account throttle with progressive delay and temporary lockout.
-    const gate = checkLoginAllowed(ip, email);
+    // Bot challenge is checked before the password. Missing, forged, replayed,
+    // expired or unsolved challenges fail closed with the same safe message.
+    const challenge = await verifyChallenge(request, 'login', email, {
+      token: body.challengeToken,
+      nonce: body.challengeNonce,
+      honeypot: body.website,
+    });
+    if (!challenge.ok) {
+      await consumeChallengeFailureRate(request, 'login', email).catch(() => null);
+      logger.warn('admin login challenge rejected', {
+        event: 'admin_login_challenge_rejected',
+        emailHash: auditHash(email),
+        ip,
+      });
+      return noStore({ error: 'Security check failed. Please reload the page and try again.' }, 400);
+    }
+
+    // Durable per-IP, per-account and per-IP+account throttle. Per-account
+    // failures escalate the challenge/delay; hard temporary lockout is applied
+    // to the IP+account pair and IP so the real owner is not globally locked out.
+    const gate = await checkThrottle('login', ip, email);
     if (!gate.allowed) {
       logger.warn('admin login throttled', {
         event: 'admin_login_throttled',
@@ -90,35 +104,10 @@ export async function POST(request: Request) {
       // Username login still works when the private settings read fails.
     }
 
-    const now = Date.now();
-    if (credentials.resetPeriodStart && now >= credentials.resetPeriodStart) {
-      credentials.resetCount = 0;
-      credentials.resetPeriodStart = null;
-    }
-
     const storedUsername = normalizeUsername(credentials.username);
     const isUserMatch =
       Boolean(email) &&
       (email === storedUsername || email === settingsEmail || email === settingsFromEmail);
-
-    // Durable per-account temporary lockout (only for the real account, so an
-    // attacker cannot lock it out by guessing random names).
-    if (isUserMatch && credentials.resetPeriodStart && now < credentials.resetPeriodStart) {
-      const remainingMinutes = Math.max(
-        1,
-        Math.ceil((credentials.resetPeriodStart - now) / 60000)
-      );
-      logger.warn('admin login locked', {
-        event: 'admin_login_locked',
-        emailHash: auditHash(email),
-        ip,
-      });
-      return noStore(
-        { error: 'Too many login attempts. Please try again later.' },
-        429,
-        { 'Retry-After': String(remainingMinutes * 60) }
-      );
-    }
 
     // Always run the slow password check, even for an unknown account.
     const isPassMatch = verifyPassword(
@@ -142,7 +131,7 @@ export async function POST(request: Request) {
       const elapsed = Date.now() - startTime;
       if (elapsed < 300) await delay(300 - elapsed);
 
-      clearLoginFailures(ip, email);
+      await clearFailures('login', ip, email);
       logger.info('admin login success', {
         event: 'admin_login_success',
         emailHash: auditHash(email),
@@ -164,16 +153,9 @@ export async function POST(request: Request) {
       return response;
     }
 
-    if (isUserMatch) {
-      const failedAttempts = (credentials.resetCount || 0) + 1;
-      credentials.resetCount = failedAttempts;
-      if (failedAttempts >= 5) {
-        credentials.resetPeriodStart = Date.now() + 15 * 60 * 1000;
-      }
-      await vercelDb.setCredentials(credentials);
-    }
-
-    const failure = recordLoginFailure(ip, email);
+    // Failed attempts are recorded durably in auth-security.json, never in the
+    // credentials object, so SMTP/OTP stored values are not rewritten.
+    const failure = await recordFailure('login', ip, email);
     logger.warn('admin login failed', {
       event: 'admin_login_failure',
       emailHash: auditHash(email),

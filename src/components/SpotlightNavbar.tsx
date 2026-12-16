@@ -3,7 +3,6 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Calendar, Zap, Home, Image, Users, Mail, LogIn, ChevronDown } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { appLoginUrl } from '@/lib/siteLinks';
@@ -115,15 +114,11 @@ export default function SpotlightNavbar() {
                 key={item.label}
                 href={item.href}
                 className="relative inline-flex min-h-11 items-center px-3 text-xs font-medium tracking-[0.1em] uppercase text-zinc-400 hover:text-white transition-all cursor-pointer group"
-                style={{ fontFamily: 'Space Grotesk, sans-serif' }}
               >
                 <span className="relative z-10">{item.label}</span>
                 {/* Glow underline animation */}
                 {isActive ? (
-                  <motion.div 
-                    layoutId="activeNavLine"
-                    className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-purple-500 to-pink-500"
-                  />
+                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-purple-500 to-pink-500" />
                 ) : (
                   <div className="absolute bottom-0 left-1/2 right-1/2 h-[2px] bg-purple-500/50 group-hover:left-0 group-hover:right-0 transition-all duration-300" />
                 )}
@@ -144,7 +139,6 @@ export default function SpotlightNavbar() {
               className={`relative inline-flex min-h-11 items-center gap-1 px-3 text-xs font-medium tracking-[0.1em] uppercase transition-all cursor-pointer ${
                 loginOpen ? 'text-white' : 'text-zinc-400 hover:text-white'
               }`}
-              style={{ fontFamily: 'Space Grotesk, sans-serif' }}
             >
               <span>Login</span>
               <ChevronDown
@@ -153,19 +147,14 @@ export default function SpotlightNavbar() {
               />
             </button>
 
-            <AnimatePresence>
-              {loginOpen && (
-                <motion.div
+            {loginOpen && (
+                <div
                   ref={loginMenuRef}
                   id="kp-login-menu"
                   role="menu"
                   aria-label="Login"
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.15 }}
                   onKeyDown={onLoginMenuKeyDown}
-                  className="absolute left-1/2 top-full z-[60] mt-2 w-44 -translate-x-1/2 rounded-2xl border border-white/10 bg-[#0a0a0b]/98 p-1.5 shadow-[0_20px_60px_rgba(0,0,0,0.65)] backdrop-blur-xl"
+                  className="kp-menu-in absolute left-1/2 top-full z-[60] mt-2 w-44 -translate-x-1/2 rounded-2xl border border-white/10 bg-[#0a0a0b]/98 p-1.5 shadow-[0_20px_60px_rgba(0,0,0,0.65)] backdrop-blur-xl"
                 >
                   <Link
                     role="menuitem"
@@ -183,9 +172,8 @@ export default function SpotlightNavbar() {
                   >
                     Admin
                   </Link>
-                </motion.div>
+                </div>
               )}
-            </AnimatePresence>
           </div>
         </nav>
 
@@ -199,15 +187,8 @@ export default function SpotlightNavbar() {
       </div>
 
       {/* Mobile Drawer Overlay */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div 
-            initial={{ opacity: 0, x: '100%' }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: '100%' }}
-            transition={{ type: 'spring', damping: 25, stiffness: 220 }}
-            className="fixed inset-0 bg-[#000000]/98 backdrop-blur-3xl z-40 md:hidden flex flex-col overflow-y-auto px-8 py-20"
-          >
+      {mobileOpen && (
+          <div className="kp-drawer-in fixed inset-0 bg-[#000000]/98 backdrop-blur-3xl z-40 md:hidden flex flex-col overflow-y-auto px-8 py-20">
             {/* Brand Logo inside mobile menu (Top Left) */}
             <div className="absolute top-5 left-5 flex items-center gap-3">
               <div className="w-10 h-10 flex items-center justify-center flex-shrink-0">
@@ -217,10 +198,7 @@ export default function SpotlightNavbar() {
                   className="w-full h-full object-contain"
                 />
               </div>
-              <span 
-                className="text-xs font-black tracking-widest text-white uppercase"
-                style={{ fontFamily: 'Space Grotesk, sans-serif' }}
-              >
+              <span className="text-xs font-black tracking-widest text-white uppercase">
                 KADAM PRODUCTION
               </span>
             </div>
@@ -230,33 +208,23 @@ export default function SpotlightNavbar() {
                 const Icon = item.icon;
                 const isActive = pathname === item.href;
                 return (
-                  <motion.div
-                    key={item.label}
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.08 }}
-                  >
+                  <div key={item.label} className="kp-drawer-item">
                     <Link
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
                       className={`flex items-center gap-4 text-2xl font-black tracking-widest uppercase cursor-pointer ${
                         isActive ? 'text-white' : 'text-zinc-500 hover:text-white'
                       }`}
-                      style={{ fontFamily: 'Space Grotesk, sans-serif' }}
                     >
                       <Icon className={`w-6 h-6 ${isActive ? 'text-purple-500' : 'text-zinc-600'}`} />
                       {item.label}
                     </Link>
-                  </motion.div>
+                  </div>
                 );
               })}
 
               {/* Login on mobile: one clean item that opens the two choices. */}
-              <motion.div
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: navItems.length * 0.08 }}
-              >
+              <div className="kp-drawer-item">
                 <button
                   type="button"
                   aria-expanded={mobileLoginOpen}
@@ -265,7 +233,6 @@ export default function SpotlightNavbar() {
                   className={`flex w-full min-h-11 items-center justify-between text-2xl font-black tracking-widest uppercase cursor-pointer transition-colors ${
                     mobileLoginOpen ? 'text-white' : 'text-zinc-500 hover:text-white'
                   }`}
-                  style={{ fontFamily: 'Space Grotesk, sans-serif' }}
                 >
                   <span className="flex items-center gap-4">
                     <LogIn className={`w-6 h-6 ${mobileLoginOpen ? 'text-white' : 'text-zinc-600'}`} aria-hidden="true" />
@@ -294,29 +261,22 @@ export default function SpotlightNavbar() {
                     </Link>
                   </div>
                 )}
-              </motion.div>
+              </div>
 
-              <motion.div
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: (navItems.length + 1) * 0.08 }}
-                className="pt-6 border-t border-white/5"
-              >
+              <div className="kp-drawer-item pt-6 border-t border-white/5">
                 <a
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setMobileOpen(false)}
                   className="w-full py-4 bg-[#9E1C9E] hover:bg-[#831683] text-white rounded-2xl text-md font-bold tracking-widest uppercase cursor-pointer active:scale-98 transition-all flex items-center justify-center"
-                  style={{ fontFamily: 'Space Grotesk, sans-serif' }}
                 >
                   BOOK NOW
                 </a>
-              </motion.div>
+              </div>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </>
   );
 }

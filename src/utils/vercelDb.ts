@@ -225,6 +225,20 @@ function stripLegacySecrets(db: any): void {
   }
 }
 
+/** Rewrite any legacy raw storage URL to the branded asset host. */
+function rewriteMediaUrl(value: unknown): unknown {
+  if (typeof value === 'string') {
+    return value.replace(/^https:\/\/pub-[a-z0-9]+\.r2\.dev\//i, `${config.r2.publicUrl}/`);
+  }
+  if (Array.isArray(value)) return value.map(rewriteMediaUrl);
+  if (value && typeof value === 'object') {
+    for (const key of Object.keys(value as Record<string, unknown>)) {
+      (value as Record<string, unknown>)[key] = rewriteMediaUrl((value as Record<string, unknown>)[key]);
+    }
+  }
+  return value;
+}
+
 /** Returns the in-memory representation, with encrypted values decrypted. */
 function decryptDb(raw: any): any {
   const db = raw && typeof raw === 'object' ? raw : {};
@@ -248,7 +262,7 @@ function decryptDb(raw: any): any {
     }
   }
 
-  return db;
+  return rewriteMediaUrl(db);
 }
 
 /** True when the stored file still contains plaintext or legacy secrets. */

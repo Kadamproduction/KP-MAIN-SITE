@@ -230,3 +230,204 @@ h1, h2, h3, h4, h5, h6, .hero-heading {
 @media (prefers-reduced-motion: reduce) {
   .login-panel-in { animation: none; }
 }
+
+/* Inline-style-free UI helpers. All animation and dynamic motion now comes
+   from classes or CSSOM ref updates, so style-src-attr can stay without
+   blocked by style-src-attr. */
+.kp-text-glow-purple {
+  text-shadow: 0 0 15px rgba(139, 92, 246, 0.3);
+}
+
+.kp-service-card {
+  box-shadow: 0 0 30px rgba(255, 255, 255, 0.02), inset 0 0 30px rgba(255, 255, 255, 0.01);
+}
+.kp-service-card-glow {
+  box-shadow: 0 0 50px rgba(255, 255, 255, 0.1), inset 0 0 50px rgba(255, 255, 255, 0.05);
+}
+
+.kp-vibe-track {
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.kp-vibe-track.kp-no-transition {
+  transition: none;
+}
+
+.kp-project-card {
+  transform-origin: top center;
+}
+.kp-project-media {
+  transform: translateY(0) scale(1.08);
+  will-change: transform;
+}
+.kp-stack-z-0 { z-index: 10; }
+.kp-stack-z-1 { z-index: 11; }
+.kp-stack-z-2 { z-index: 12; }
+.kp-stack-z-3 { z-index: 13; }
+.kp-stack-z-4 { z-index: 14; }
+.kp-stack-z-5 { z-index: 15; }
+.kp-stack-z-6 { z-index: 16; }
+.kp-stack-z-7 { z-index: 17; }
+.kp-stack-z-8 { z-index: 18; }
+.kp-stack-z-9 { z-index: 19; }
+
+@keyframes kp-scroll-bob {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(8px); opacity: 1; }
+}
+.kp-scroll-indicator {
+  opacity: 0;
+  animation: kp-scroll-bob 2s ease-in-out 2s infinite;
+}
+
+@keyframes kp-reveal-scale {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+.kp-reveal-scale { animation: kp-reveal-scale 800ms ease-out both; }
+
+@keyframes kp-reveal-left {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.kp-reveal-left { animation: kp-reveal-left 500ms ease-out both; }
+
+@keyframes kp-reveal-up {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.kp-reveal-up { animation: kp-reveal-up 500ms ease-out both; }
+
+@keyframes kp-menu-in {
+  from { opacity: 0; transform: translate(-50%, -6px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+.kp-menu-in { animation: kp-menu-in 150ms ease-out both; }
+
+@keyframes kp-drawer-in {
+  from { opacity: 0; transform: translateX(100%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.kp-drawer-in { animation: kp-drawer-in 350ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes kp-drawer-item {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.kp-drawer-item { animation: kp-drawer-item 300ms ease-out both; }
+
+@keyframes kp-gallery-in {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+.kp-gallery-item { animation: kp-gallery-in 400ms ease-out both; }
+
+@keyframes kp-lightbox-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.kp-lightbox { animation: kp-lightbox-in 300ms ease-out both; }
+@keyframes kp-lightbox-img-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+.kp-lightbox-img { animation: kp-lightbox-img-in 300ms ease-out both; }
+
+/* Splash loader (CSS only). */
+.kp-loader-curtain {
+  transform: translateY(0);
+  transition: transform 800ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+.kp-loader-curtain-up { transform: translateY(-100%); }
+.kp-loader-content { transition: opacity 300ms ease-out; }
+.kp-loader-fade { opacity: 0; }
+@keyframes kp-loader-letter {
+  from { opacity: 0; transform: translateY(15px); filter: blur(5px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+.kp-loader-letter {
+  text-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+  animation: kp-loader-letter 450ms ease-out both;
+}
+.kp-loader-letter:nth-child(2) { animation-delay: 40ms; }
+.kp-loader-letter:nth-child(3) { animation-delay: 80ms; }
+.kp-loader-letter:nth-child(4) { animation-delay: 120ms; }
+.kp-loader-letter:nth-child(5) { animation-delay: 160ms; }
+.kp-loader-letter:nth-child(6) { animation-delay: 200ms; }
+.kp-loader-letter:nth-child(7) { animation-delay: 240ms; }
+.kp-loader-letter:nth-child(8) { animation-delay: 280ms; }
+.kp-loader-letter:nth-child(9) { animation-delay: 320ms; }
+.kp-loader-letter:nth-child(10) { animation-delay: 360ms; }
+.kp-loader-letter:nth-child(11) { animation-delay: 400ms; }
+.kp-loader-letter:nth-child(12) { animation-delay: 440ms; }
+.kp-loader-letter:nth-child(13) { animation-delay: 480ms; }
+.kp-loader-letter:nth-child(14) { animation-delay: 520ms; }
+.kp-loader-letter:nth-child(15) { animation-delay: 560ms; }
+.kp-loader-letter:nth-child(16) { animation-delay: 600ms; }
+.kp-loader-letter:nth-child(17) { animation-delay: 640ms; }
+.kp-loader-letter:nth-child(18) { animation-delay: 680ms; }
+@keyframes kp-loader-progress {
+  from { width: 0; }
+  to { width: 85%; }
+}
+.kp-loader-progress {
+  width: 0;
+  animation: kp-loader-progress 1500ms ease-in-out forwards;
+}
+.kp-loader-progress-done {
+  animation: none;
+  width: 100%;
+  transition: width 400ms ease-in-out;
+}
+
+/* FlipText (CSS only). */
+.kp-flip-text {
+  perspective: 1000px;
+}
+@keyframes kp-flip-letter {
+  from { opacity: 0; transform: rotateX(-90deg); }
+  to { opacity: 1; transform: rotateX(0); }
+}
+.kp-flip-letter {
+  transform-origin: center bottom;
+  text-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+  animation: kp-flip-letter 800ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
+}
+.kp-flip-letter:nth-child(2) { animation-delay: 30ms; }
+.kp-flip-letter:nth-child(3) { animation-delay: 60ms; }
+.kp-flip-letter:nth-child(4) { animation-delay: 90ms; }
+.kp-flip-letter:nth-child(5) { animation-delay: 120ms; }
+.kp-flip-letter:nth-child(6) { animation-delay: 150ms; }
+.kp-flip-letter:nth-child(7) { animation-delay: 180ms; }
+.kp-flip-letter:nth-child(8) { animation-delay: 210ms; }
+.kp-flip-letter:nth-child(9) { animation-delay: 240ms; }
+.kp-flip-letter:nth-child(10) { animation-delay: 270ms; }
+.kp-flip-letter:nth-child(11) { animation-delay: 300ms; }
+.kp-flip-letter:nth-child(12) { animation-delay: 330ms; }
+.kp-flip-letter:nth-child(13) { animation-delay: 360ms; }
+.kp-flip-letter:nth-child(14) { animation-delay: 390ms; }
+.kp-flip-letter:nth-child(15) { animation-delay: 420ms; }
+.kp-flip-letter:nth-child(16) { animation-delay: 450ms; }
+.kp-flip-letter:nth-child(17) { animation-delay: 480ms; }
+.kp-flip-letter:nth-child(18) { animation-delay: 510ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kp-scroll-indicator,
+  .kp-reveal-scale,
+  .kp-reveal-left,
+  .kp-reveal-up,
+  .kp-menu-in,
+  .kp-drawer-in,
+  .kp-drawer-item,
+  .kp-gallery-item,
+  .kp-lightbox,
+  .kp-lightbox-img,
+  .kp-loader-letter,
+  .kp-flip-letter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .kp-loader-curtain { transition: none; }
+}

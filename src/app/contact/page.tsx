@@ -93,10 +93,7 @@ export default function ContactPage() {
 
           {/* Titles */}
           <div className="relative z-10 text-center space-y-4 px-6">
-            <h1 
-              className="text-fluid-hero font-normal uppercase tracking-wider"
-              style={{ fontFamily: 'Space Grotesk, sans-serif' }}
-            >
+            <h1 className="text-fluid-hero font-normal uppercase tracking-wider">
               <span className="text-white mr-3">CONTACT</span>
               <span className="text-white hero-heading pb-1">
                 US

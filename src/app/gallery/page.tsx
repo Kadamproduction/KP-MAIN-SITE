@@ -2,13 +2,12 @@
 
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Maximize2, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import FlipText from '@/components/FlipText';
 import CursorFollower from '@/components/CursorFollower';
 import SpotlightNavbar from '@/components/SpotlightNavbar';
 import Footer from '@/components/Footer';
-import Image from 'next/image';
+import Image from '@/components/KpImage';
 
 
 
@@ -219,10 +218,7 @@ function GalleryContent() {
 
           {/* Titles */}
           <div className="relative z-10 text-center space-y-4 px-6">
-            <h1 
-              className="text-fluid-hero font-normal uppercase tracking-wider"
-              style={{ fontFamily: 'Space Grotesk, sans-serif' }}
-            >
+            <h1 className="text-fluid-hero font-normal uppercase tracking-wider">
               <span className="text-white mr-3">OUR</span>
               <span className="text-white hero-heading pb-1">
                 GALLERY
@@ -248,7 +244,6 @@ function GalleryContent() {
                       ? 'bg-[#9E1C9E] border-transparent text-white shadow-lg shadow-purple-500/10' 
                       : 'bg-transparent border-white/10 hover:border-white/30 text-zinc-400 hover:text-white'
                   }`}
-                  style={{ fontFamily: 'Space Grotesk, sans-serif' }}
                 >
                   {cat}
                 </button>
@@ -259,20 +254,14 @@ function GalleryContent() {
 
         {/* MASONRY PORTFOLIO GRID */}
         <section className="shell overflow-hidden">
-          <motion.div 
-            layout 
+          <div 
             ref={gallerySliderRef}
             className="grid grid-cols-2 gap-4 md:gap-6 pb-12 w-full"
           >
             {filteredImages.map((image, idx) => (
-              <motion.div
-                layout
+              <div
                 key={image.id}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.4 }}
-                className={`${
+                className={`kp-gallery-item ${
                   idx === 0 
                     ? 'col-span-2 h-[220px] sm:h-[320px] md:h-[480px] lg:h-[550px]' 
                     : 'col-span-1 aspect-square'
@@ -294,19 +283,15 @@ function GalleryContent() {
                     <Maximize2 className="w-4 h-4" />
                   </div>
                 </div>
-              </motion.div>
+              </div>
             ))}
-          </motion.div>
+          </div>
         </section>
 
         {/* LIGHTBOX MODAL */}
-        <AnimatePresence>
-          {lightboxIndex !== null && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[10000] bg-black/98 flex flex-col justify-center items-center px-4"
+        {lightboxIndex !== null && (
+            <div
+              className="kp-lightbox fixed inset-0 z-[10000] bg-black/98 flex flex-col justify-center items-center px-4"
             >
               {/* Close trigger */}
               <button 
@@ -326,15 +311,11 @@ function GalleryContent() {
 
               {/* Main lightbox photo container */}
               <div className="max-w-4xl max-h-[85vh] flex flex-col items-center">
-                <motion.img 
+                <img 
                   key={filteredImages[lightboxIndex].id}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.3 }}
                   src={filteredImages[lightboxIndex].src} 
                   alt={filteredImages[lightboxIndex].title}
-                  className="max-w-full max-h-[80vh] object-contain rounded-2xl border border-white/10 shadow-2xl"
+                  className="kp-lightbox-img max-w-full max-h-[80vh] object-contain rounded-2xl border border-white/10 shadow-2xl"
                 />
               </div>
 
@@ -345,9 +326,8 @@ function GalleryContent() {
               >
                 <ChevronRight className="w-6 h-6" />
               </button>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
 
         {/* FOOTER */}
         <Footer />

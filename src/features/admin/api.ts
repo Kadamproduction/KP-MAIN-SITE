@@ -1,6 +1,7 @@
 // src/features/admin/api.ts
 // HTTP boundary for the admin dashboard. Components own state; this module
 // owns request shape, response parsing and consistent error messages.
+import { getChallengePayload } from "@/lib/clientChallenge";
 import type {
   AdminBootstrapData,
   AdminCredentials,
@@ -48,7 +49,12 @@ export async function sendTestEmail(input: {
   smtp_pass?: string;
   from_email?: string;
 }): Promise<string> {
-  const data = await postJson<{ message?: string }>("/api/admin/test-smtp", input, "Failed to send test email.");
+  const challenge = await getChallengePayload("test_smtp", "admin-session");
+  const data = await postJson<{ message?: string }>(
+    "/api/admin/test-smtp",
+    { ...input, challengeToken: challenge.token, challengeNonce: challenge.nonce, website: challenge.honeypot },
+    "Failed to send test email."
+  );
   return data.message || "Test email sent successfully!";
 }
 
@@ -77,7 +83,12 @@ export async function saveAdminData(payload: SaveAdminPayload): Promise<void> {
 }
 
 export async function sendCredentialsOtp(): Promise<string> {
-  const data = await postJson<{ message?: string }>("/api/admin/send-otp", {}, "Failed to send OTP email.");
+  const challenge = await getChallengePayload("smtp_otp", "admin-session");
+  const data = await postJson<{ message?: string }>(
+    "/api/admin/send-otp",
+    { challengeToken: challenge.token, challengeNonce: challenge.nonce, website: challenge.honeypot },
+    "Failed to send OTP email."
+  );
   return data.message || "6-digit OTP sent to your registered email!";
 }
 
@@ -86,5 +97,10 @@ export async function changeAdminCredentials(input: {
   newUsername: string;
   newPassword: string;
 }): Promise<void> {
-  await postJson("/api/admin/change-credentials", input, "Failed to update credentials.");
+  const challenge = await getChallengePayload("otp_verify", "admin-session");
+  await postJson(
+    "/api/admin/change-credentials",
+    { ...input, challengeToken: challenge.token, challengeNonce: challenge.nonce, website: challenge.honeypot },
+    "Failed to update credentials."
+  );
 }

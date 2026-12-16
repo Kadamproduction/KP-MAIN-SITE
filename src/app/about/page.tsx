@@ -1,7 +1,6 @@
 'use client';
 
 import { useRef, useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import { 
   Award, ShieldCheck, Heart, Sparkles, Flame 
 } from 'lucide-react';
@@ -9,7 +8,7 @@ import FlipText from '@/components/FlipText';
 import CursorFollower from '@/components/CursorFollower';
 import SpotlightNavbar from '@/components/SpotlightNavbar';
 import Footer from '@/components/Footer';
-import Image from 'next/image';
+import Image from '@/components/KpImage';
 
 const milestones = [
   { year: '2014', event: 'Company Founded', description: 'Started with a vision and 2 sound setups in Gujarat.' },
@@ -82,10 +81,7 @@ export default function AboutPage() {
           <div className="shell grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 items-center">
             {/* Left Col: Titles & Heading */}
             <div className="space-y-6 text-center lg:text-left flex flex-col items-center lg:items-start">
-              <h1 
-                className="text-fluid-title font-normal uppercase tracking-wider"
-                style={{ fontFamily: 'Space Grotesk, sans-serif' }}
-              >
+              <h1 className="text-fluid-title font-normal uppercase tracking-wider">
                 <span className="text-white block mb-2">ABOUT</span>
                 <span className="text-white hero-heading block pb-1">
                   KADAM PRODUCTION
@@ -97,12 +93,7 @@ export default function AboutPage() {
             </div>
 
             {/* Right Col: Graphic Showcase Image */}
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8 }}
-              className="relative aspect-[4/3] w-full max-w-md mx-auto rounded-3xl overflow-hidden border border-white/10 bg-[#080808]"
-            >
+            <div className="kp-reveal-scale relative aspect-[4/3] w-full max-w-md mx-auto rounded-3xl overflow-hidden border border-white/10 bg-[#080808]">
               <Image 
                 src={heroImage} 
                 alt="Kadam Production Stage Setup" 
@@ -110,7 +101,7 @@ export default function AboutPage() {
                 sizes="(max-width: 768px) 100vw, 450px"
                 className="object-cover"
               />
-            </motion.div>
+            </div>
           </div>
         </section>
 
@@ -118,10 +109,7 @@ export default function AboutPage() {
         <section className="relative section-y shell grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-start">
           {/* Left Column: Counters & Vision */}
           <div className="relative min-w-0 space-y-8">
-            <h3
-              className="text-2xl sm:text-3xl font-normal uppercase tracking-wider text-white mb-4 break-words"
-              style={{ fontFamily: 'Space Grotesk, sans-serif' }}
-            >
+            <h3 className="text-2xl sm:text-3xl font-normal uppercase tracking-wider text-white mb-4 break-words">
               OUR VISION & VALUES
             </h3>
             <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed font-semibold">
@@ -138,7 +126,7 @@ export default function AboutPage() {
                   height={56}
                   className="object-contain filter invert brightness-200"
                 />
-                <div className="text-xs font-bold text-white uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Light</div>
+                <div className="text-xs font-bold text-white uppercase tracking-wider">Light</div>
               </div>
               <div className="text-center p-4 bg-[#080808] border border-white/5 rounded-2xl flex flex-col items-center justify-center gap-3">
                 <Image 
@@ -148,7 +136,7 @@ export default function AboutPage() {
                   height={56}
                   className="object-contain filter invert brightness-200"
                 />
-                <div className="text-xs font-bold text-white uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Sounds</div>
+                <div className="text-xs font-bold text-white uppercase tracking-wider">Sounds</div>
               </div>
               <div className="text-center p-4 bg-[#080808] border border-white/5 rounded-2xl flex flex-col items-center justify-center gap-3">
                 <Image 
@@ -158,48 +146,35 @@ export default function AboutPage() {
                   height={56}
                   className="object-contain filter invert brightness-200"
                 />
-                <div className="text-xs font-bold text-white uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Quality</div>
+                <div className="text-xs font-bold text-white uppercase tracking-wider">Quality</div>
               </div>
             </div>
           </div>
 
           {/* Right Column: Timeline */}
           <div className="relative min-w-0 space-y-6">
-            <h3
-              className="text-2xl sm:text-3xl font-normal uppercase tracking-wider text-white mb-8 break-words"
-              style={{ fontFamily: 'Space Grotesk, sans-serif' }}
-            >
+            <h3 className="text-2xl sm:text-3xl font-normal uppercase tracking-wider text-white mb-8 break-words">
               OUR JOURNEY
             </h3>
 
             <div className="relative border-l border-white/10 pl-6 space-y-8">
               {milestones.map((mil, idx) => (
-                <motion.div 
-                  key={mil.year}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.1 }}
-                  className="relative group"
-                >
+                <div key={mil.year} className="kp-reveal-left relative group">
                   {/* Glowing Node dot */}
                   <div className="absolute -left-[31px] top-1.5 w-4.5 h-4.5 rounded-full bg-[#050505] border-2 border-purple-500 group-hover:bg-purple-500 transition-colors" />
                   
                   <div className="space-y-1">
-                    <span 
-                      className="text-lg font-black text-purple-400 font-sans"
-                      style={{ textShadow: '0 0 15px rgba(139,92,246,0.3)' }}
-                    >
+                    <span className="kp-text-glow-purple text-lg font-black text-purple-400 font-sans">
                       {mil.year}
                     </span>
-                    <h4 className="text-sm font-bold text-white uppercase" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+                    <h4 className="text-sm font-bold text-white uppercase">
                       {mil.event}
                     </h4>
                     <p className="text-xs text-zinc-500 leading-relaxed font-semibold max-w-md">
                       {mil.description}
                     </p>
                   </div>
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>
@@ -208,10 +183,7 @@ export default function AboutPage() {
         {/* TEAM CAROUSEL SECTION */}
         <section className="section-y shell border-t border-white/5">
           <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
-            <h2 
-              className="text-fluid-title font-normal uppercase tracking-widest text-white"
-              style={{ fontFamily: 'Space Grotesk, sans-serif' }}
-            >
+            <h2 className="text-fluid-title font-normal uppercase tracking-widest text-white">
               THE CREW
             </h2>
             <p className="text-xs text-zinc-500 font-semibold uppercase tracking-widest leading-relaxed">
@@ -225,13 +197,9 @@ export default function AboutPage() {
               className="flex gap-8 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-6 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] w-full md:grid md:grid-cols-2 md:gap-12 md:overflow-x-visible md:pb-0"
             >
               {teamMembers.map((member, idx) => (
-                <motion.div
+                <div
                   key={member.name}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.1 }}
-                  className="min-w-[80vw] sm:min-w-[280px] md:min-w-0 snap-center flex-shrink-0 group relative rounded-3xl overflow-hidden bg-zinc-900/40 border border-white/5 w-full md:flex-shrink"
+                  className="kp-reveal-up min-w-[80vw] sm:min-w-[280px] md:min-w-0 snap-center flex-shrink-0 group relative rounded-3xl overflow-hidden bg-zinc-900/40 border border-white/5 w-full md:flex-shrink"
               >
                 <div className="relative w-full aspect-[3/4] overflow-hidden">
                   <Image 
@@ -245,7 +213,7 @@ export default function AboutPage() {
                 </div>
 
                 <div className="p-6 space-y-2">
-                  <h4 className="text-lg font-bold text-white uppercase" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+                  <h4 className="text-lg font-bold text-white uppercase">
                     {member.name}
                   </h4>
                   <span className="text-[10px] font-extrabold uppercase tracking-widest text-purple-400">
@@ -255,7 +223,7 @@ export default function AboutPage() {
                     {member.bio}
                   </p>
                 </div>
-              </motion.div>
+              </div>
             ))}
             </div>
           </div>

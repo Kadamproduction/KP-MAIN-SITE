@@ -4,6 +4,14 @@ import { vercelDb } from '@/utils/vercelDb';
 import { hashPassword, validatePassword, verifyPassword } from '@/utils/crypto';
 import { handleRoute } from '@/lib/api';
 import { logger } from '@/lib/logger';
+import {
+  checkThrottle,
+  clearFailures,
+  clientIp,
+  consumeChallengeFailureRate,
+  recordFailure,
+  verifyChallenge,
+} from '@/lib/authChallenge';
 
 const MAX_OTP_ATTEMPTS = 5;
 const USERNAME_RE = /^[A-Za-z0-9._@+-]{3,64}$/;
@@ -16,7 +24,19 @@ async function handlePost(request: Request) {
   const session = await requireAdmin(request);
   if (!session) return badRequest('Unauthorized. Please log in again.', 401);
 
+  const ip = clientIp(request);
   const body = await request.json().catch(() => ({}));
+  const challenge = await verifyChallenge(request, 'otp_verify', 'admin-session', {
+    token: body.challengeToken,
+    nonce: body.challengeNonce,
+    honeypot: body.website,
+  });
+  if (!challenge.ok) {
+    await consumeChallengeFailureRate(request, 'otp_verify', 'admin-session').catch(() => null);
+    return badRequest('Security check failed. Please reload the page and try again.', 400);
+  }
+  const gate = await checkThrottle('otp_verify', ip, session.u);
+  if (!gate.allowed) return badRequest('Too many attempts. Please wait and try again.', 429);
   const otp = typeof body.otp === 'string' ? body.otp.trim() : '';
   const newUsername = typeof body.newUsername === 'string' ? body.newUsername.trim() : '';
   const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
@@ -50,6 +70,7 @@ async function handlePost(request: Request) {
   if (!isOtpValid) {
     credentials.otpAttempts = (credentials.otpAttempts || 0) + 1;
     await vercelDb.setCredentials(credentials);
+    await recordFailure('otp_verify', ip, session.u).catch(() => null);
     return badRequest('Invalid 6-digit OTP code. Please check your email inbox.', 401);
   }
 
@@ -64,6 +85,7 @@ async function handlePost(request: Request) {
   credentials.sessionVersion = (credentials.sessionVersion || 0) + 1;
 
   await vercelDb.setCredentials(credentials);
+  await clearFailures('otp_verify', ip, session.u);
   logger.info('admin credentials changed', { event: 'admin_credentials_change' });
 
   return NextResponse.json(

@@ -31,11 +31,10 @@ export default function MapEmbed({ query }: { query: string }) {
           title="Kadam Production location on Google Maps"
           width="100%"
           height="400"
-          style={{ border: 0 }}
           allowFullScreen
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
-          className="h-[300px] w-full grayscale opacity-90 md:h-[400px]"
+          className="h-[300px] w-full border-0 grayscale opacity-90 md:h-[400px]"
         />
       </div>
     );
